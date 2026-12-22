@@ -1,0 +1,10 @@
+{
+  "appId": "com.hirzulamani.app",
+  "appName": "Hirzul Amani",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "cleartext": false,
+    "androidScheme": "http"
+  }
+}

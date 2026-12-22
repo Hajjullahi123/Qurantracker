@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hirzul Amani" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="description"
+    content="Hirzul Amani - Qur'an memorisation, revision and recitation tracking for schools, madrasas and halaqat." />
+  <meta name="theme-color" content="#0B5D4B" />
+  <title>Hirzul Amani</title>
+  <script>
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.deferredPwaPrompt = e;
+    });
+  </script>
+  <script type="module" src="/error-logger.js"></script>
+
+  <style>
+    :root {
+      --primary: #0b5d4b;
+      --primary-dark: #084a3c;
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+    }
+
+    #loading-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      width: 100vw;
+      transition: opacity 0.5s ease-out;
+    }
+
+    .loader {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #fff;
+      border-bottom-color: var(--primary);
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
+      margin-bottom: 24px;
+    }
+
+    @keyframes rotation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: #1e293b;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    p {
+      color: #64748b;
+      font-size: 0.95rem;
+      text-align: center;
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    #critical-error-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 99999;
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .error-card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      border-top: 6px solid #ef4444;
+    }
+
+    .error-card h2 {
+      color: #991b1b;
+      margin: 0 0 12px 0;
+      font-size: 1.25rem;
+    }
+
+    .error-card p {
+      color: #4b5563;
+      text-align: left;
+      margin-bottom: 24px;
+      max-width: none;
+    }
+
+    .btn-fix {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-fix:hover {
+      background: #dc2626;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root">
+    <div id="loading-screen">
+      <span class="loader"></span>
+      <h1>System Initializing...</h1>
+      <p>Sit tight while we prepare your school dashboard.</p>
+    </div>
+  </div>
+
+  <div id="critical-error-overlay">
+    <div class="error-card">
+      <h2>System Alert</h2>
+      <p id="error-message">A critical component failed to load. This usually happens after a system update.</p>
+      <button class="btn-fix" onclick="window.location.reload(true)">Clear Cache & Refresh</button>
+    </div>
+  </div>
+
+  <script>
+    // Robust error handling for asset resolution
+    window.addEventListener('error', function (e) {
+      // 1. Handle dynamic import failures (Auto-refresh)
+      if (e.message && (
+          e.message.includes('Failed to fetch dynamically imported module') || 
+          e.message.includes('Importing a module script failed')
+      )) {
+        const lastError = sessionStorage.getItem('last-system-error-time');
+        const now = Date.now();
+        
+        if (!lastError || (now - parseInt(lastError)) > 10000) {
+          sessionStorage.setItem('last-system-error-time', now.toString());
+          console.warn('Deployment update detected. Refreshing...');
+          window.location.reload();
+        } else {
+          console.error('System loop detected. Preventing auto-refresh.');
+        }
+        return;
+      }
+
+      // 2. Handle script load failures (Show UI)
+      if (e.target && e.target.tagName === 'SCRIPT' && !e.target.src.includes('error-logger')) {
+        const overlay = document.getElementById('critical-error-overlay');
+        const msgEl = document.getElementById('error-message');
+        
+        msgEl.textContent = 'Failed to load system resource: ' + (e.target.src.split('/').pop() || 'Core Module') + '. Please refresh to fetch the latest version.';
+        overlay.style.display = 'flex';
+      }
+    }, true);
+
+    // Also catch promise rejections (Vite uses these for lazy loads)
+    window.addEventListener('unhandledrejection', function (event) {
+      const isChunkError = event.reason && (
+        (event.reason.message && event.reason.message.includes('Failed to fetch dynamically imported module')) ||
+        event.reason.name === 'ChunkLoadError' ||
+        event.reason.toString().includes('Loading chunk')
+      );
+      
+      if (isChunkError) {
+        const lastChunkError = sessionStorage.getItem('last-chunk-error-time');
+        const now = Date.now();
+        
+        if (!lastChunkError || (now - parseInt(lastChunkError)) > 10000) {
+          sessionStorage.setItem('last-chunk-error-time', now.toString());
+          console.warn('Chunk load failed. Auto-refreshing...');
+          window.location.reload();
+        } else {
+          console.error('Multiple chunk load errors detected. Stopping auto-refresh to prevent loop.');
+        }
+      }
+    });
+
+    // Remove loading screen when root content arrives
+    const observer = new MutationObserver(function(mutations, me) {
+      const root = document.getElementById('root');
+      if (root.children.length > 1 || (root.children[0] && root.children[0].id !== 'loading-screen')) {
+        const loader = document.getElementById('loading-screen');
+        if (loader) loader.style.opacity = '0';
+        setTimeout(() => loader && loader.remove(), 500);
+        me.disconnect();
+      }
+    });
+    observer.observe(document.getElementById('root'), { childList: true });
+  </script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

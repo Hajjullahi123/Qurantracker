@@ -1,0 +1,22 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Never commit signing material or build outputs
+keystore.properties
+local.properties
+*.jks
+*.keystore
+*.aab
+*.apk
+client/android/app/google-services.json

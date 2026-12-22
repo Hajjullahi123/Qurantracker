@@ -1,0 +1,14 @@
+{
+  "name": "hirzul-amani",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hirzul Amani - multi-tenant Qur'an memorisation and recitation platform",
+  "scripts": {
+    "install:all": "npm ci --prefix client && npm ci --prefix server",
+    "dev": "npm run dev --prefix server & npm run dev --prefix client",
+    "build": "npm run build --prefix client && npx --prefix server prisma generate --schema=server/prisma/schema.prisma",
+    "start": "npm run start --prefix server",
+    "create-superadmin": "npm run create-superadmin --prefix server"
+  },
+  "license": "UNLICENSED"
+}
