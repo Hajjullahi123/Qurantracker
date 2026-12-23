@@ -40,6 +40,7 @@ const Section = ({ title, aside, children }) => (
 const QuranOverview = () => {
   const { user } = useAuth();
   const canWrite = ['admin', 'teacher'].includes(user?.role);
+  const isOffice = ['admin', 'sub_admin', 'principal'].includes(user?.role);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['quranOverview', 'page'],
     retry: false,
@@ -59,13 +60,41 @@ const QuranOverview = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="text-left">
           <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">{today}{hijriDate(new Date()) ? ` · ${hijriDate(new Date())}` : ''}</p>
-          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">Halaqah overview</h1>
+          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">{isOffice ? 'School office' : 'Halaqah overview'}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canWrite && <Link to="/dashboard/quran-daily" className="px-5 py-2.5 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300">Record today's hifz</Link>}
           <Link to="/dashboard/quran-tracker" className="px-5 py-2.5 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800">Open tracker</Link>
         </div>
       </header>
+
+      {isOffice && (
+        <section className="bg-white border-t-2 border-lapis-700 shadow-sm">
+          <div className="px-5 pt-4 pb-2 text-left">
+            <h2 className="m-0 text-left font-heading text-xl text-lapis-800 font-medium">Set up your school</h2>
+            <p className="m-0 max-w-none text-left text-sm text-slate-600">Work through these in order. Each opens the page where you do it.</p>
+          </div>
+          <ol className="list-none m-0 p-0 grid sm:grid-cols-2 lg:grid-cols-5 border-t border-lapis-100">
+            {[
+              { n: 1, t: 'Create classes', d: 'Add each halaqah or class.', to: '/dashboard/class-management', done: (t?.classes || 0) > 0 },
+              { n: 2, t: 'Register teachers', d: 'Add a teacher account for each ustadh or ustadha.', to: '/dashboard/users?role=teacher' },
+              { n: 3, t: 'Register students', d: 'One at a time or from a spreadsheet.', to: '/dashboard/student-management', done: (t?.students || 0) > 0 },
+              { n: 4, t: 'Create parents', d: 'Make a parent account from each student, or in bulk.', to: '/dashboard/manage-parents' },
+              { n: 5, t: 'Assign teachers', d: 'Put each teacher on their classes.', to: '/dashboard/teacher-assignments' }
+            ].map(x => (
+              <li key={x.n} className="border-b lg:border-b-0 lg:border-r last:border-r-0 border-lapis-100">
+                <Link to={x.to} className="block h-full p-4 text-left hover:bg-lapis-50 transition-colors">
+                  <span className="flex items-center gap-2">
+                    <span className={`w-6 h-6 flex items-center justify-center text-xs font-bold ${x.done ? 'bg-gold-400 text-lapis-900' : 'bg-lapis-700 text-white'}`}>{x.done ? '✓' : x.n}</span>
+                    <span className="font-heading text-lg text-lapis-800 leading-tight">{x.t}</span>
+                  </span>
+                  <span className="block mt-1.5 text-sm text-slate-600">{x.d}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {isLoading && <div className="h-64 bg-white border-t-2 border-lapis-700 animate-pulse" />}
 

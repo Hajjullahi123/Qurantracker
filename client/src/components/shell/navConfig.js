@@ -12,7 +12,35 @@ export const navFor = user => {
   if (role === 'parent') {
     return { primary: [{ to: `${D}/parent/quran`, label: 'Home', icon: 'home' }, { to: `${D}/parent/quran/ledger`, label: 'Full ledger', icon: 'book' }], manage: [] };
   }
-  if (['admin', 'sub_admin', 'principal', 'teacher'].includes(role)) {
+  if (['admin', 'sub_admin', 'principal'].includes(role)) {
+    // School office: people and classes up front, the Qur'an teaching pages grouped in one menu.
+    const writer = role === 'admin';
+    const quran = [
+      { to: `${D}/quran-tracker`, label: 'Tracker', icon: 'book' },
+      ...(writer ? [
+        { to: `${D}/quran-daily`, label: 'Daily sheet', icon: 'sheet' },
+        { to: `${D}/quran-homework`, label: 'Homework', icon: 'pen' },
+        { to: `${D}/quran-assessments`, label: 'Assessments', icon: 'check' }
+      ] : []),
+      { to: `${D}/quran-report`, label: 'Reports', icon: 'file' },
+      { to: `${D}/quran-digest`, label: 'Parent digest', icon: 'mail' },
+      { to: `${D}/manage-notices`, label: 'Notices', icon: 'bell' },
+      { to: `${D}/settings`, label: 'School settings', icon: 'cog' }
+    ];
+    return {
+      primary: [
+        { to: `${D}/quran-overview`, label: 'Home', icon: 'home' },
+        { to: `${D}/student-management`, label: 'Students', icon: 'users' },
+        { to: `${D}/users`, label: 'Teachers & staff', icon: 'users' },
+        { to: `${D}/manage-parents`, label: 'Parents', icon: 'users' },
+        { to: `${D}/class-management`, label: 'Classes', icon: 'layers' },
+        { to: `${D}/teacher-assignments`, label: 'Assignments', icon: 'link' }
+      ],
+      manage: quran,
+      manageLabel: "Qur'an & more"
+    };
+  }
+  if (role === 'teacher') {
     const writer = ['admin', 'teacher'].includes(role);
     const primary = [
       { to: `${D}/quran-overview`, label: 'Home', icon: 'home' },

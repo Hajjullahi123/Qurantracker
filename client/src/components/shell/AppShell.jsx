@@ -165,7 +165,7 @@ const AppShell = () => {
                 <div className="relative ml-auto" ref={manageRef}>
                   <button onClick={() => setManageOpen(o => !o)} aria-haspopup="menu" aria-expanded={manageOpen}
                     className={`flex items-center gap-2 h-11 px-3.5 text-[13px] font-semibold ${nav.manage.some(m => location.pathname.startsWith(m.to)) ? 'text-white' : 'text-lapis-200 hover:text-white'}`}>
-                    <FiSettings className="w-4 h-4" /> Manage <FiChevronDown className="w-3.5 h-3.5" />
+                    <FiSettings className="w-4 h-4" /> {nav.manageLabel || 'Manage'} <FiChevronDown className="w-3.5 h-3.5" />
                   </button>
                   {manageOpen && (
                     <div role="menu" className="absolute right-0 top-full w-60 bg-white border border-lapis-200 shadow-lg z-50">
