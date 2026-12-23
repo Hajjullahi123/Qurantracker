@@ -570,6 +570,9 @@ const startServer = (portToTry, retryCount = 0) => {
 
   activeServer = app.listen(portToTry, '0.0.0.0', () => {
     console.log(`[Server] SUCCESSFULLY RUNNING ON PORT ${portToTry} (0.0.0.0)`);
+    if (process.env.NODE_ENV === 'production' && !(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET)) {
+      console.warn('[Storage] Cloud storage is not configured: recitation audio, photos and logos are being kept inside the database. Set the CLOUDINARY_* variables before real schools join.');
+    }
 
     // Safe background DB schema sync (ensures new columns/tables exist in PostgreSQL)
     setTimeout(() => {

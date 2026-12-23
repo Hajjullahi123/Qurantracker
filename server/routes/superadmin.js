@@ -349,7 +349,7 @@ router.post('/schools', authenticate, authorize(['superadmin']), async (req, res
 
       // Create default admin user for this school with prefixed username
       const bcrypt = require('bcryptjs');
-      const hashedPassword = await bcrypt.hash(tempPassword, 10);
+      const hashedPassword = await bcrypt.hash(tempPassword, 12);
       const adminUsername = await generateAdminUsername(newSchool.id, code, new Date().getFullYear());
 
       const adminUser = await tx.user.create({
@@ -410,7 +410,7 @@ router.post('/schools/:id/reset-admin', authenticate, authorize(['superadmin']),
     const tempPassword = manualPassword || generateRandomPassword();
 
     const bcrypt = require('bcryptjs');
-    const hashedPassword = await bcrypt.hash(tempPassword, 10);
+    const hashedPassword = await bcrypt.hash(tempPassword, 12);
 
     const school = await prisma.school.findUnique({ where: { id: schoolId } });
     if (!school) return res.status(404).json({ error: 'School not found' });

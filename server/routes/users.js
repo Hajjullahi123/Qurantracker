@@ -373,7 +373,7 @@ router.post('/', authenticate, authorize(['admin', 'sub_admin', 'principal', 'ac
     }
 
     // Hash password
-    const passwordHash = await bcrypt.hash(finalPassword, 10);
+    const passwordHash = await bcrypt.hash(finalPassword, 12);
 
     // Create user with profile
     const userData = {
@@ -493,11 +493,11 @@ router.post('/', authenticate, authorize(['admin', 'sub_admin', 'principal', 'ac
       const cleanFirst = (firstName || '').trim();
       const lastInitial = (lastName || '').trim().charAt(0).toUpperCase();
       const generatedPassword = `${cleanFirst}${lastInitial}@123`;
-      const autoPasswordHash = await bcrypt.hash(generatedPassword, 10);
+      const autoPasswordHash = await bcrypt.hash(generatedPassword, 12);
 
       // Use auto-generated credentials
       const finalStaffId = staffId || generatedStaffId;
-      const finalPasswordHash = password ? await bcrypt.hash(password, 10) : autoPasswordHash;
+      const finalPasswordHash = password ? await bcrypt.hash(password, 12) : autoPasswordHash;
 
       user = await prisma.user.create({
         data: {
@@ -528,7 +528,7 @@ router.post('/', authenticate, authorize(['admin', 'sub_admin', 'principal', 'ac
       const cleanFirst = (firstName || '').trim();
       const lastInitial = (lastName || '').trim().charAt(0).toUpperCase();
       const generatedPassword = `${cleanFirst}${lastInitial}@123`;
-      const finalPasswordHash = password ? await bcrypt.hash(password, 10) : await bcrypt.hash(generatedPassword, 10);
+      const finalPasswordHash = password ? await bcrypt.hash(password, 12) : await bcrypt.hash(generatedPassword, 10);
 
       user = await prisma.user.create({
         data: {
@@ -547,7 +547,7 @@ router.post('/', authenticate, authorize(['admin', 'sub_admin', 'principal', 'ac
       const cleanFirst = (firstName || '').trim();
       const lastInitial = (lastName || '').trim().charAt(0).toUpperCase();
       const generatedPassword = `${cleanFirst}${lastInitial}@123`;
-      const finalPasswordHash = password ? await bcrypt.hash(password, 10) : await bcrypt.hash(generatedPassword, 10);
+      const finalPasswordHash = password ? await bcrypt.hash(password, 12) : await bcrypt.hash(generatedPassword, 10);
 
       user = await prisma.user.create({
         data: {
@@ -743,7 +743,7 @@ router.put('/:id', authenticate, authorize(['admin', 'sub_admin', 'principal', '
 
     if (password && password.trim().length >= 6) {
       const trimmedPassword = password.trim();
-      updateData.passwordHash = await bcrypt.hash(trimmedPassword, 10);
+      updateData.passwordHash = await bcrypt.hash(trimmedPassword, 12);
       updateData.mustChangePassword = true;
     }
 

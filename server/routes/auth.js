@@ -8,6 +8,8 @@ const { logAction } = require('../utils/audit');
 const { validate } = require('../middleware/validate');
 const { loginSchema, identifySchema, changePasswordSchema, resetPasswordSchema, forgotPasswordSchema } = require('../schemas/authSchema');
 const rateLimit = require('express-rate-limit');
+const loginGuard = require('../utils/loginGuard');
+const PASSWORD_COST = 12; // bcrypt cost for every new or upgraded password hash
 
 // Helper to construct the unified, rich user object returned during login & /me sessions
 const getFullUserPayload = async (userId, schoolId, role) => {
@@ -810,6 +812,11 @@ router.post('/login', validate(loginSchema), async (req, res) => {
     let { username, password, schoolSlug } = req.body;
 
     const searchId = username.trim();
+    // Too many wrong passwords for this account (or from this address): stop before touching the database.
+    if (loginGuard.lockedFor(searchId, req.ip)) {
+      res.set('Retry-After', String(Math.ceil(loginGuard.WINDOW_MS / 1000)));
+      return res.status(429).json({ error: 'Too many failed sign-in attempts. Please wait 15 minutes and try again, or ask your school administrator to reset your password.' });
+    }
     const idVariants = getIdentifierVariants(searchId);
     const phoneVariants = getPhoneVariants(searchId);
 
@@ -933,6 +940,7 @@ router.post('/login', validate(loginSchema), async (req, res) => {
     }
 
     if (!user || user.isActive === false) {
+      loginGuard.recordFailure(searchId, req.ip);
       return res.status(401).json({ error: 'Invalid credentials or inactive account' });
     }
 
@@ -952,7 +960,7 @@ router.post('/login', validate(loginSchema), async (req, res) => {
       if (isMatch) {
         // Immediately upgrade to a proper bcrypt hash on first successful login
         try {
-          const upgradedHash = await bcrypt.hash(password, 10);
+          const upgradedHash = await bcrypt.hash(password, PASSWORD_COST);
           await prisma.user.update({
             where: { id: user.id },
             data: { passwordHash: upgradedHash }
@@ -964,22 +972,21 @@ router.post('/login', validate(loginSchema), async (req, res) => {
       }
     }
     if (!isMatch) {
+      loginGuard.recordFailure(searchId, req.ip);
       return res.status(401).json({ error: 'Invalid credentials' });
     }
+    loginGuard.recordSuccess(searchId, req.ip);
 
-    // Performance Optimization: If the hash uses 12 rounds (slow in JS), re-hash to 8 for speed
-    if (user.passwordHash && typeof user.passwordHash === 'string' && (
-        user.passwordHash.startsWith('$2a$12$') || user.passwordHash.startsWith('$2b$12$') || 
-        user.passwordHash.startsWith('$2a$10$') || user.passwordHash.startsWith('$2b$10$'))) {
+    // Keep password hashes strong: older or weaker hashes are upgraded to cost 12 after a successful sign-in.
+    // (An earlier version of this code did the opposite and weakened them to cost 8.)
+    if (isBcryptHash) {
       try {
-        const newHash = await bcrypt.hash(password, 8);
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { passwordHash: newHash }
-        });
-        console.log(`[Auth] Migrated user ${user.username} to faster password hash (8 rounds)`);
+        if (bcrypt.getRounds(user.passwordHash) < PASSWORD_COST) {
+          const stronger = await bcrypt.hash(password, PASSWORD_COST);
+          await prisma.user.update({ where: { id: user.id }, data: { passwordHash: stronger } });
+        }
       } catch (err) {
-        console.error('[Auth] Failed to migrate password hash:', err);
+        console.error('[Auth] Failed to upgrade password hash:', err.message);
       }
     }
 
@@ -1096,7 +1103,7 @@ router.post('/change-password', authenticate, validate(changePasswordSchema), as
     }
 
     // Hash new password
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(PASSWORD_COST);
     const newPasswordHash = await bcrypt.hash(newPassword, salt);
 
     // Update user
@@ -1144,7 +1151,7 @@ router.post('/reset-password', authenticate, authorize(['admin', 'principal']), 
     }
 
     // Hash new password
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(PASSWORD_COST);
     const passwordHash = await bcrypt.hash(newPassword, salt);
 
     // Update user
@@ -1220,7 +1227,7 @@ router.post('/bulk-reset-passwords', authenticate, authorize(['admin', 'principa
         const cleanFirst = (user.firstName || '').trim();
         const lastInitial = (user.lastName || '').trim().charAt(0).toUpperCase();
         const defaultPassword = `${cleanFirst}${lastInitial}@123`;
-        const passwordHash = await bcrypt.hash(defaultPassword, 8);
+        const passwordHash = await bcrypt.hash(defaultPassword, PASSWORD_COST);
 
         await prisma.user.update({
           where: { id: user.id },

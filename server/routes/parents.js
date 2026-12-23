@@ -270,7 +270,7 @@ router.post('/register', authenticate, authorize(['admin', 'principal', 'account
     }
 
     // Create User
-    const passwordHash = await bcrypt.hash('parent123', 10);
+    const passwordHash = await bcrypt.hash('parent123', 12);
 
     // Transaction to create User + Parent + Link Students
     const result = await prisma.$transaction(async (prisma) => {
