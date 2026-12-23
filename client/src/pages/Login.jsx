@@ -3,13 +3,15 @@ import { BRAND } from '../brand';
 import { useNavigate, useLocation, Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import useSchoolSettings from '../hooks/useSchoolSettings';
-import Mark from '../components/shell/Mark';
+import Mark from '../components/shell/Mark'
+import ContactFab, { CONTACT } from '../components/shell/ContactFab'
+import { FaWhatsapp } from 'react-icons/fa';
 import PWAInstallButton from '../components/PWAInstallButton';
 import SchoolShowcase from '../components/SchoolShowcase';
 import LoginAdvertSection from '../components/LoginAdvertSection';
 import { apiCall } from '../api';
 import { API_BASE_URL } from '../config';
-import { FiFacebook, FiInstagram, FiMessageCircle, FiGlobe } from 'react-icons/fi';
+import { FiFacebook, FiInstagram, FiMessageCircle, FiGlobe, FiMail } from 'react-icons/fi';
 
 // On the shared platform address the app remembers the last school used on this phone.
 const PLATFORM_HOSTS = [...BRAND.platformHosts, 'localhost', '127.0.0.1'];
@@ -655,31 +657,45 @@ const Login = () => {
         </div>
         </div>
 
-        {/* Phone only: friendly highlights (the dark desktop panel is hidden on phones) */}
-        <div className="md:hidden px-4 pb-10">
-          <div className="grid grid-cols-2 gap-3">
+        {/* Footer: what you can follow here, how to reach us */}
+        <div className="px-6 md:px-10 pb-24 pt-2">
+          <p className="m-0 max-w-none text-left text-[11px] font-bold uppercase tracking-[.22em] text-gold-700 mb-3">Inside your account</p>
+          <ul className="list-none p-0 m-0 border-t-2 border-lapis-700">
             {[
-              { t: 'Results', d: 'Check report cards', c: 'bg-blue-50 text-blue-700', i: '📊' },
-              { t: 'Fees', d: 'Pay and get receipts', c: 'bg-emerald-50 text-emerald-700', i: '💳' },
-              { t: 'Attendance', d: 'Daily records', c: 'bg-amber-50 text-amber-700', i: '🗓️' },
-              { t: 'Messages', d: 'School notices', c: 'bg-violet-50 text-violet-700', i: '💬' },
+              { t: 'Results', d: 'Report cards and progress', n: '01' },
+              { t: 'Fees', d: 'Pay and keep receipts', n: '02' },
+              { t: 'Attendance', d: 'Daily records', n: '03' },
+              { t: 'Messages', d: 'Notices from the school', n: '04' },
             ].map(f => (
-              <div key={f.t} className={`rounded-2xl p-4 ${f.c.split(' ')[0]}`}>
-                <div className="text-xl mb-1">{f.i}</div>
-                <p className={`font-black text-sm ${f.c.split(' ')[1]}`}>{f.t}</p>
-                <p className="text-xs text-slate-600">{f.d}</p>
-              </div>
+              <li key={f.t} className="grid grid-cols-[34px_1fr] items-baseline gap-2 py-3 border-b border-lapis-100 text-left">
+                <span className="font-heading text-gold-700 text-sm">{f.n}</span>
+                <span>
+                  <span className="font-heading text-lg text-lapis-800 leading-none">{f.t}</span>
+                  <span className="block text-sm text-slate-600 mt-0.5">{f.d}</span>
+                </span>
+              </li>
             ))}
+          </ul>
+
+          <div className="mt-6 bg-lapis-800 text-white border-t-[3px] border-gold-400 p-5 text-left">
+            <p className="m-0 max-w-none text-left font-heading text-xl leading-tight">Need help?</p>
+            <div className="mt-3 space-y-2 text-sm">
+              <a href={CONTACT.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 text-white hover:text-gold-400 transition-colors">
+                <FaWhatsapp className="w-4 h-4 text-[#25D366] shrink-0" /> WhatsApp {CONTACT.whatsappDisplay}
+              </a>
+              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2.5 text-white hover:text-gold-400 transition-colors break-all">
+                <FiMail className="w-4 h-4 text-gold-400 shrink-0" /> {CONTACT.email}
+              </a>
+            </div>
           </div>
-          {globalSettings?.whatsappUrl && (
-            <p className="mt-6 text-center text-sm text-slate-500">
-              Need help signing in?{' '}
-              <a href={globalSettings.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-emerald-600 underline underline-offset-2">Chat with us on WhatsApp</a>
-            </p>
-          )}
+
+          <p className="mt-6 mb-0 max-w-none text-center text-[11px] uppercase tracking-[.18em] text-slate-500">
+            Powered by <span className="font-bold text-lapis-700">EduTech</span>
+          </p>
         </div>
       </div>
     </div>
+    <ContactFab />
     <LoginAdvertSection />
     <SchoolShowcase />
   </div>

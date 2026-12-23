@@ -410,3 +410,15 @@ nav a svg,
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+/* Contact button on the sign-in page */
+@keyframes ha-wiggle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  76% { transform: rotate(-12deg) scale(1.08); }
+  82% { transform: rotate(10deg) scale(1.08); }
+  88% { transform: rotate(-6deg); }
+  94% { transform: rotate(4deg); }
+}
+.ha-wiggle { animation: ha-wiggle 3.2s ease-in-out infinite; }
+@keyframes ha-pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ha-pop { animation: ha-pop .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ha-wiggle, .ha-pop { animation: none; } }
