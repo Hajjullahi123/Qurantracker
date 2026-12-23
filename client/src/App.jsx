@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Layout from './components/Layout';
+import AppShell from './components/shell/AppShell';
 import ThemeController from './components/ThemeController';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -128,6 +128,8 @@ const QuranHomework = lazyRetry(() => import('./pages/quran/QuranHomework'));
 const QuranDigest = lazyRetry(() => import('./pages/quran/QuranDigest'));
 const QuranProgress = lazyRetry(() => import('./pages/student/QuranProgress'));
 const ParentQuranView = lazyRetry(() => import('./pages/parent/ParentQuranView'));
+const StudentHome = lazyRetry(() => import('./pages/student/StudentHome'));
+const ParentHome = lazyRetry(() => import('./pages/parent/ParentHome'));
 const ParentConduct = lazyRetry(() => import('./pages/parent/ParentConduct'));
 const StaffCompliance = lazyRetry(() => import('./pages/hr/StaffCompliance'));
 const Library = lazyRetry(() => import('./pages/admin/Library'));
@@ -267,7 +269,7 @@ function App() {
             {/* Protected Routes - Personal Dashboards */}
             <Route path="/dashboard" element={
               <ProtectedRoute>
-                <Layout />
+                <AppShell />
               </ProtectedRoute>
             }>
               <Route index element={<Dashboard />} />
@@ -546,7 +548,7 @@ function App() {
               } />
               <Route path="student/quran" element={
                 <ProtectedRoute roles={['student']}>
-                  <QuranProgress />
+                  <StudentHome />
                 </ProtectedRoute>
               } />
               <Route path="quran-progress" element={
@@ -637,6 +639,11 @@ function App() {
                 </ProtectedRoute>
               } />
               <Route path="parent/quran" element={
+                <ProtectedRoute roles={['admin', 'sub_admin', 'parent', 'principal']}>
+                  <ParentHome />
+                </ProtectedRoute>
+              } />
+              <Route path="parent/quran/ledger" element={
                 <ProtectedRoute roles={['admin', 'sub_admin', 'parent', 'principal']}>
                   <ParentQuranView />
                 </ProtectedRoute>

@@ -3,6 +3,7 @@ import { BRAND } from '../brand';
 import { useNavigate, useLocation, Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import useSchoolSettings from '../hooks/useSchoolSettings';
+import Mark from '../components/shell/Mark';
 import PWAInstallButton from '../components/PWAInstallButton';
 import SchoolShowcase from '../components/SchoolShowcase';
 import LoginAdvertSection from '../components/LoginAdvertSection';
@@ -267,69 +268,52 @@ const Login = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <div className="flex-1 flex flex-col md:flex-row overflow-x-clip relative">
-      {/* Left Side: Marketing & Showcase */}
-      <div className="hidden md:flex md:w-1/2 lg:w-3/5 relative flex-col justify-between p-8 md:p-12 lg:p-16 text-white overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950">
-        {/* Animated Background Orbs */}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-primary/20 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-accent/10 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3 animate-pulse delay-700"></div>
-
+      {/* Left side: the cover. Lapis ink, a gold rule, and what the app is for. */}
+      <div className="hidden md:flex md:w-1/2 lg:w-3/5 relative flex-col justify-between p-10 lg:p-16 text-white overflow-hidden bg-lapis-800 border-r-[3px] border-gold-400"
+        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1.2'%3E%3Crect x='14' y='14' width='36' height='36'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E\")" }}>
         <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-12">
-            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-2xl p-2 border border-white/20 overflow-hidden">
-               {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.logoUrl ? (
-                 <img src={schoolSettings.logoUrl} alt={`${schoolSettings.schoolName} Logo`} className="w-full h-full object-contain" />
-               ) : (
-                 <img src="/logo-pwa.png" alt="Hirzul Amani Logo" className="w-full h-full object-contain" />
-               )}
+          <div className="flex items-center gap-4 mb-14">
+            {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.logoUrl
+              ? <img src={schoolSettings.logoUrl} alt={`${schoolSettings.schoolName} logo`} className="w-14 h-14 object-contain bg-white p-1" />
+              : <Mark size={56} />}
+            <div>
+              <h1 className="m-0 text-left font-heading text-2xl lg:text-3xl text-white font-medium leading-tight" style={{ color: '#ffffff' }}>
+                {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName ? schoolSettings.schoolName : 'Hirzul Amani'}
+              </h1>
+              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName && <p className="max-w-none text-left m-0 text-[10.5px] font-bold tracking-[.24em] uppercase text-gold-400">Hirzul Amani</p>}
             </div>
-            <h1 className="text-2xl lg:text-3xl font-black tracking-tighter text-white" style={{ color: '#ffffff' }}>
-              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName 
-                ? schoolSettings.schoolName.toUpperCase() 
-                : "HIRZUL AMANI"}
-            </h1>
-
           </div>
 
           <div className="max-w-xl">
-            <h2 className="text-4xl lg:text-6xl xl:text-7xl font-black mb-8 leading-[1.1] tracking-tight text-white">
-              Memorise. <br />
-              <span className="text-amber-300 italic">Revise.</span> <br />
+            <h2 className="font-heading font-medium text-5xl lg:text-6xl xl:text-7xl leading-[1.05] tracking-tight text-white mb-8">
+              Memorise.<br />
+              <span className="text-gold-400 italic">Revise.</span><br />
               Recite.
             </h2>
-
-            <p className="text-slate-300 text-lg lg:text-xl mb-12 leading-relaxed">
+            <p className="text-lapis-200 text-lg mb-12 leading-relaxed max-w-lg text-left">
               Follow every lesson, every revision and every recitation, from the first ayah to the last, for each student, class and school.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-16">
+            <ol className="list-none p-0 m-0 max-w-lg border-t border-lapis-600">
               {[
-                { title: "Daily Hifz Sheet", desc: "Record the day's lessons for a whole class in one pass.", icon: "📖" },
-                { title: "Revision that stays on track", desc: "See at a glance which juz are due for revision.", icon: "🔁" },
-                { title: "Recitation recordings", desc: "Students record, teachers listen and parents hear the progress.", icon: "🎙️" },
-                { title: "Parents in the loop", desc: "A weekly digest with progress, targets and homework.", icon: "👪" }
-              ].map((feat, i) => (
-                <div key={i} className="flex gap-4">
-                  <div className="text-2xl">{feat.icon}</div>
-                  <div>
-                    <h4 className="font-bold text-lg mb-1">{feat.title}</h4>
-                    <p className="text-slate-400 text-sm leading-snug">{feat.desc}</p>
-                  </div>
-                </div>
+                ['Sabaq', 'The new lesson, recorded in a minute for the whole class.'],
+                ['Sabqi', 'Recent revision, so last week stays solid.'],
+                ['Manzil', 'Long-term revision. Every juz that is due is flagged.']
+              ].map(([t, d]) => (
+                <li key={t} className="grid grid-cols-[92px_1fr] gap-4 py-4 border-b border-lapis-600 text-left">
+                  <span className="font-heading text-2xl text-gold-400 leading-none">{t}</span>
+                  <span className="text-lapis-100 text-[15px] leading-snug">{d}</span>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
-        </div>
-
-        {/* PWA Install Button */}
-        <div className="relative z-10 mb-8 max-w-xs">
-          <PWAInstallButton />
         </div>
 
         {/* Help card: shown only when the platform owner has set a contact link in the platform settings */}
         {globalSettings?.whatsappUrl && (
-          <div className="relative z-10 bg-white/5 border border-white/10 backdrop-blur-xl p-6 rounded-3xl mt-auto">
+          <div className="relative z-10 border border-lapis-600 p-6 mt-auto">
             <p className="text-white text-lg font-bold mb-2">Need help?</p>
-            <p className="text-gray-400 text-sm mb-4">Questions about setting up your school or signing in? Send us a message.</p>
+            <p className="text-lapis-200 text-sm mb-4 text-left max-w-none">Questions about setting up your school or signing in? Send us a message.</p>
             <a
               href={globalSettings.whatsappUrl}
               target="_blank"
@@ -344,28 +328,21 @@ const Login = () => {
       </div>
 
       {/* Right Side: Login Form */}
-      <div id="login-section" className="md:w-1/2 lg:w-2/5 flex flex-col bg-slate-50 relative md:sticky md:top-0 md:h-screen md:overflow-y-auto md:self-start">
-        {/* Phone header: bright, branded, short */}
-        <div className="md:hidden relative overflow-hidden text-white px-6 pt-6 pb-16"
-          style={{ background: `linear-gradient(135deg, ${schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.primaryColor ? schoolSettings.primaryColor : '#1E3A8A'} 0%, #3B82F6 100%)` }}>
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute bottom-0 -left-8 w-32 h-32 rounded-full bg-white/10" />
+      <div id="login-section" className="md:w-1/2 lg:w-2/5 flex flex-col bg-paper relative md:sticky md:top-0 md:h-screen md:overflow-y-auto md:self-start">
+        {/* Phone header */}
+        <div className="md:hidden relative overflow-hidden text-white px-6 pt-6 pb-14 bg-lapis-800 border-b-[3px] border-gold-400">
           <div className="relative flex items-center gap-3">
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-lg p-1.5 overflow-hidden shrink-0">
-              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.logoUrl
-                ? <img src={schoolSettings.logoUrl} alt="" className="w-full h-full object-contain" />
-                : <img src="/logo-pwa.png" alt="" className="w-full h-full object-contain" />}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-widest text-white/80">Welcome to</p>
-              <p className="text-xl font-black leading-tight truncate" style={{ color: '#ffffff' }}>
+            {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.logoUrl
+              ? <img src={schoolSettings.logoUrl} alt="" className="w-12 h-12 object-contain bg-white p-1 shrink-0" />
+              : <Mark size={48} />}
+            <div className="min-w-0 text-left">
+              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName && <p className="max-w-none text-left m-0 text-[10.5px] font-bold uppercase tracking-[.22em] text-gold-400">Hirzul Amani</p>}
+              <p className="max-w-none text-left m-0 font-heading text-2xl leading-tight truncate" style={{ color: '#ffffff' }}>
                 {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName ? schoolSettings.schoolName : 'Hirzul Amani'}
               </p>
             </div>
           </div>
-          <p className="relative mt-5 text-white/90 text-sm leading-relaxed max-w-xs">
-            Results, fees, attendance and messages, all in one place.
-          </p>
+          <p className="relative mt-4 max-w-none text-left m-0 font-heading text-lg text-lapis-100">Memorise. <span className="text-gold-400 italic">Revise.</span> Recite.</p>
         </div>
 
         <div className="hidden md:block absolute top-6 right-6 z-20">
@@ -375,8 +352,8 @@ const Login = () => {
         <div className="flex-1 flex items-center justify-center md:p-8 px-4 pb-8 -mt-10 md:mt-0">
         <div className="w-full max-w-md bg-white md:bg-transparent rounded-3xl md:rounded-none shadow-xl md:shadow-none border border-slate-100 md:border-0 p-6 md:p-0 relative z-10">
           <div className="mb-6 md:mb-10 text-center md:text-left">
-            <h3 className="text-2xl md:text-3xl font-black text-gray-900 mb-1 md:mb-2">Welcome Back</h3>
-            <p className="text-gray-500 font-medium font-inter">Enter your portal credentials to continue.</p>
+            <h3 className="font-heading font-medium text-3xl md:text-4xl text-lapis-800 mb-1 md:mb-2 text-center md:text-left">Sign in</h3>
+            <p className="text-slate-600 font-medium max-w-none text-center md:text-left">Enter your username and password to continue.</p>
             {!urlSlug && schoolSlug && PLATFORM_HOSTS.includes(window.location.hostname) && schoolSettings?.schoolId && schoolSettings.schoolId !== 'global-superadmin' && (
               <p className="mt-2 text-sm text-gray-500">
                 Signing in to <span className="font-bold text-gray-800">{schoolSettings.schoolName}</span>.{' '}
@@ -424,7 +401,7 @@ const Login = () => {
                     />
                   </div>
                   {/* Permanent install button, always visible beside the username field */}
-                  <PWAInstallButton variant="field" />
+                  
                   </div>
                 </div>
               )}
@@ -569,7 +546,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full py-4 bg-gray-900 text-white rounded-2xl font-black shadow-xl transform transition-all hover:scale-[1.02] active:scale-[0.98] ${
+                className={`w-full py-4 bg-lapis-700 hover:bg-lapis-800 text-white font-bold border-b-4 border-gold-400 transition-colors ${
                   loading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-primary'
                 }`}
               >

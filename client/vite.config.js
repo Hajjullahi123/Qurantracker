@@ -18,8 +18,8 @@ export default defineConfig({
         lang: "en",
         start_url: "/login",
         scope: "/",
-        theme_color: "#0b5d4b",
-        background_color: "#ffffff",
+        theme_color: "#16305A",
+        background_color: "#16305A",
         display: "standalone",
         orientation: "portrait",
         categories: ["education"],
@@ -31,7 +31,7 @@ export default defineConfig({
       },
       workbox: {
         cacheId: 'hirzul-amani',
-        globPatterns: ['**/*.{js,css,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,ico,png,svg,woff2,woff}'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname === '/' || url.pathname.endsWith('.html'),

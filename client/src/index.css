@@ -1,4 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap');
+@import '@fontsource-variable/source-sans-3/wght.css';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource/noto-naskh-arabic/400.css';
+@import '@fontsource/noto-naskh-arabic/600.css';
+@import '@fontsource/amiri-quran/400.css';
 
 @tailwind base;
 @tailwind components;
@@ -7,9 +11,9 @@
 @layer base {
   :root {
     /* Brand colours as "R G B" channels. ThemeController overwrites these per school. */
-    --brand-primary: 30 58 138;    /* #1E3A8A */
-    --brand-secondary: 59 130 246; /* #3B82F6 */
-    --brand-accent: 20 184 166;    /* #14B8A6 */
+    --brand-primary: 22 48 90;     /* lapis  #16305A */
+    --brand-secondary: 47 95 181;  /* steel  #2F5FB5 */
+    --brand-accent: 201 162 74;    /* gold   #C9A24A */
   }
 
   /* Visible keyboard focus everywhere (WCAG 2.2, 2.4.7) */
@@ -29,11 +33,12 @@
   }
 
   body {
-    @apply font-sans bg-slate-900 text-slate-100 antialiased;
+    @apply font-sans bg-paper text-ink antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight;
   }
+  h1 { @apply text-2xl font-medium; }
 
   /* FIX: Ensure all form inputs inherently use dark text */
   select, input, textarea {

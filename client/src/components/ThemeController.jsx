@@ -56,14 +56,9 @@ const ThemeController = () => {
         root.style.setProperty(varName, channels);
       };
 
-      // Apply colors to CSS variables (--color-* kept for pages that use them directly)
-      applyColor('--color-primary', settings.primaryColor);
-      applyColor('--color-secondary', settings.secondaryColor);
-      applyColor('--color-accent', settings.accentColor);
-      // --brand-* feed the Tailwind classes (bg-primary, text-primary ...) on every page
-      applyBrand('--brand-primary', settings.primaryColor, true);
-      applyBrand('--brand-secondary', settings.secondaryColor, false);
-      applyBrand('--brand-accent', settings.accentColor, false);
+      // Hirzul Amani keeps one look on every school (lapis and gold), so a school's own colours are not applied.
+      // The school's name and logo still appear in the header.
+      void applyColor; void applyBrand;
     }
   }, [settings?.primaryColor, settings?.secondaryColor, settings?.accentColor, loading]);
 

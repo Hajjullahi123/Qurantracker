@@ -1,0 +1,49 @@
+// Who sees which pages in the app shell. Paths match the routes in App.jsx and the Qur'an-only allow-list.
+const D = '/dashboard';
+
+export const navFor = user => {
+  const role = user?.role;
+  if (role === 'superadmin') {
+    return { primary: [{ to: `${D}/superadmin`, label: 'Platform', icon: 'platform' }], manage: [] };
+  }
+  if (role === 'student') {
+    return { primary: [{ to: `${D}/student/quran`, label: 'Home', icon: 'home' }, { to: `${D}/quran-progress`, label: 'My ledger', icon: 'book' }], manage: [] };
+  }
+  if (role === 'parent') {
+    return { primary: [{ to: `${D}/parent/quran`, label: 'Home', icon: 'home' }, { to: `${D}/parent/quran/ledger`, label: 'Full ledger', icon: 'book' }], manage: [] };
+  }
+  if (['admin', 'sub_admin', 'principal', 'teacher'].includes(role)) {
+    const writer = ['admin', 'teacher'].includes(role);
+    const primary = [
+      { to: `${D}/quran-overview`, label: 'Home', icon: 'home' },
+      { to: `${D}/quran-tracker`, label: 'Tracker', icon: 'book' }
+    ];
+    if (writer) {
+      primary.push(
+        { to: `${D}/quran-daily`, label: 'Daily sheet', icon: 'sheet' },
+        { to: `${D}/quran-homework`, label: 'Homework', icon: 'pen' },
+        { to: `${D}/quran-assessments`, label: 'Assessments', icon: 'check' }
+      );
+    }
+    primary.push(
+      { to: `${D}/quran-report`, label: 'Reports', icon: 'file' },
+      { to: `${D}/quran-digest`, label: 'Parent digest', icon: 'mail' }
+    );
+    const manage = ['admin', 'sub_admin', 'principal'].includes(role) ? [
+      { to: `${D}/student-management`, label: 'Students', icon: 'users' },
+      { to: `${D}/manage-parents`, label: 'Parents', icon: 'users' },
+      { to: `${D}/class-management`, label: 'Classes', icon: 'layers' },
+      { to: `${D}/teacher-assignments`, label: 'Teacher assignments', icon: 'link' },
+      { to: `${D}/users`, label: 'Users', icon: 'users' },
+      { to: `${D}/manage-notices`, label: 'Notices', icon: 'bell' },
+      { to: `${D}/settings`, label: 'Settings', icon: 'cog' }
+    ] : [];
+    return { primary, manage };
+  }
+  return { primary: [], manage: [] };
+};
+
+export const ROLE_LABEL = {
+  superadmin: 'Platform owner', admin: 'Head', sub_admin: 'Section head', principal: 'Principal',
+  teacher: 'Teacher', student: 'Student', parent: 'Parent'
+};

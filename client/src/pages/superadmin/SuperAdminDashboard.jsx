@@ -375,17 +375,18 @@ const SuperAdminDashboard = () => {
   );
 
   return (
-    <div className="p-6 max-w-7xl mx-auto bg-gray-50/50 min-h-screen">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-8 gap-6">
-        <div>
-          <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Super Admin Dashboard</h1>
-          <p className="mt-1 text-gray-500">Global system oversight and multi-tenant management</p>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="text-left">
+          <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">Platform owner</p>
+          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">Platform console</h1>
+          <p className="max-w-none text-left m-0 mt-1 text-sm text-slate-500">Every school on Hirzul Amani, their licences and the platform itself.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => navigate('/dashboard/license-management')}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg shadow-sm transition-all duration-200"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-white text-lapis-700 border border-lapis-300 font-semibold hover:border-lapis-600 text-sm"
           >
             <FiKey className="mr-2" /> License <span className="hidden sm:inline">Management</span>
           </button>
@@ -399,45 +400,37 @@ const SuperAdminDashboard = () => {
                 toast.error('Backup failed: Verify S3 configuration');
               }
             }}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200 font-semibold rounded-lg shadow-sm hover:bg-amber-100 transition-all"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-white text-lapis-700 border border-lapis-300 font-semibold hover:border-lapis-600 text-sm"
           >
             <FiArrowUpCircle className="mr-2" /> Backup
           </button>
-          {schools.find(s => s.slug === 'hirzul-amani') && (
-            <button
-              onClick={() => handleImpersonate(schools.find(s => s.slug === 'hirzul-amani').id)}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg shadow-sm transition-all duration-200 transform hover:scale-[1.02]"
-              title="Edit the Super Admin Public Website Content"
-            >
-              <FiEdit2 className="mr-2" /> <span className="whitespace-nowrap">Edit Website</span>
-            </button>
-          )}
           <button
             onClick={() => setShowModal(true)}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm transition-all duration-200 transform hover:scale-[1.02]"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-gold-400 hover:bg-gold-300 text-lapis-900 font-bold text-sm"
             id="add-school-btn"
           >
-            <FiPlus className="mr-2" /> <span className="whitespace-nowrap">Add New School</span>
+            <FiPlus className="mr-2" /> <span className="whitespace-nowrap">Add a school</span>
           </button>
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
-        <StatCard icon={<FiGlobe className="text-blue-600" />} label="Schools" value={stats?.schools} bgColor="bg-blue-100" />
-        <StatCard icon={<FiUsers className="text-indigo-600" />} label="Total Users" value={stats?.users} bgColor="bg-indigo-100" />
-        <StatCard icon={<FiUserCheck className="text-emerald-600" />} label="Students" value={stats?.students} bgColor="bg-emerald-100" />
-        <StatCard icon={<FiShield className="text-amber-600" />} label="Audits" value={stats?.audits} bgColor="bg-amber-100" />
-      </div>
+      {/* Figures: one ruled band */}
+      <section className="bg-lapis-800 text-white">
+        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 p-5 sm:p-6 m-0">
+          {[['Schools', stats?.schools], ['Users', stats?.users], ['Students', stats?.students], ['Audit entries', stats?.audits]].map(([k, v]) => (
+            <div key={k} className="border-l-2 border-gold-400 pl-3">
+              <dd className="font-heading text-3xl leading-none m-0">{formatNumber(v)}</dd>
+              <dt className="text-[10.5px] font-bold uppercase tracking-widest text-lapis-200 mt-1">{k}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {/* Tabs */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="flex flex-wrap border-b border-gray-100 bg-gray-50/50">
+      <div className="bg-white border-t-2 border-lapis-700">
+        <div className="flex flex-wrap border-b border-lapis-100">
           <TabButton active={activeTab === 'overview'} onClick={() => navigate('/dashboard/superadmin')} icon={<FiActivity />} label="Overview" />
           <TabButton active={activeTab === 'schools'} onClick={() => navigate('/dashboard/superadmin#schools')} icon={<FiBriefcase />} label="Schools" />
-          <TabButton active={activeTab === 'academic'} onClick={() => navigate('/dashboard/superadmin#academic')} icon={<FiActivity />} label="Academic Intel" />
-          <TabButton active={activeTab === 'showcase'} onClick={() => navigate('/dashboard/superadmin#showcase')} icon={<FiPlus />} label="Use Case Schools" />
-          <TabButton active={activeTab === 'adverts'} onClick={() => navigate('/dashboard/superadmin#adverts')} icon={<FiImage />} label="Advertisement" />
           <TabButton active={activeTab === 'platform'} onClick={() => navigate('/dashboard/superadmin#platform')} icon={<FiGlobe />} label="Platform" />
           <TabButton active={activeTab === 'demo'} onClick={() => navigate('/dashboard/superadmin#demo')} icon={<FiEdit2 />} label="Demo Preview" />
           <TabButton active={activeTab === 'audits'} onClick={() => navigate('/dashboard/superadmin#audits')} icon={<FiShield />} label="Global Log" />
@@ -1691,23 +1684,10 @@ const SuperAdminDashboard = () => {
   );
 };
 
-const StatCard = ({ icon, label, value, bgColor }) => (
-  <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-5 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
-    <div className={`p-4 rounded-2xl ${bgColor}`}>
-      {React.cloneElement(icon, { size: 28 })}
-    </div>
-    <div>
-      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{label}</p>
-      <h4 className="text-3xl font-extrabold text-gray-900">{formatNumber(value)}</h4>
-    </div>
-  </div>
-);
-
 const TabButton = ({ active, onClick, icon, label }) => (
   <button
     onClick={onClick}
-    className={`flex items-center whitespace-nowrap px-3 sm:px-5 py-3.5 text-xs sm:text-sm font-bold transition-all border-b-2 ${active ? 'text-indigo-600 border-indigo-600 bg-white' : 'text-gray-400 border-transparent hover:text-gray-500'
-      }`}
+    className={`flex items-center whitespace-nowrap px-3 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold border-b-[3px] -mb-px ${active ? 'text-lapis-800 border-gold-400' : 'text-slate-500 border-transparent hover:text-lapis-700'}`}
   >
     <span className="mr-2">{icon}</span>
     {label}
