@@ -1,5 +1,7 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import { isQuranOnlyUser, quranHomeFor } from './utils/quranOnly';
 import AppShell from './components/shell/AppShell';
 import ThemeController from './components/ThemeController';
 import { Toaster } from 'react-hot-toast';
@@ -19,6 +21,14 @@ const ResultManager = lazyRetry(() => import('./pages/ResultManager'));
 const ReportCard = lazyRetry(() => import('./pages/ReportCard'));
 const LandingPage = lazyRetry(() => import('./pages/LandingPage'));
 const PublicSchoolLandingPage = lazyRetry(() => import('./pages/PublicSchoolLandingPage'));
+
+// After sign-in, Qur'an accounts go straight to their own home; the school website page is not part of this product.
+const PostLoginHome = () => {
+  const { user } = useAuth();
+  if (user && isQuranOnlyUser(user)) return <Navigate to={quranHomeFor(user)} replace />;
+  if (user?.role === 'superadmin') return <Navigate to="/dashboard" replace />;
+  return <LandingPage />;
+};
 const PublicCustomPage = lazyRetry(() => import('./pages/PublicCustomPage'));
 const MeetOurStaff = lazyRetry(() => import('./pages/MeetOurStaff'));
 const MeetHigherStudents = lazyRetry(() => import('./pages/MeetHigherStudents'));
@@ -261,7 +271,7 @@ function App() {
             {/* Protected School Landing Page - After Login */}
             <Route path="/school-home" element={
               <ProtectedRoute>
-                <LandingPage />
+                <PostLoginHome />
               </ProtectedRoute>
             } />
 
