@@ -10,13 +10,14 @@ export const navFor = user => {
     return { primary: [{ to: `${D}/student/quran`, label: 'Home', icon: 'home' }, { to: `${D}/quran-progress`, label: 'My ledger', icon: 'book' }], manage: [] };
   }
   if (role === 'parent') {
-    return { primary: [{ to: `${D}/parent/quran`, label: 'Home', icon: 'home' }, { to: `${D}/parent/quran/ledger`, label: 'Full ledger', icon: 'book' }], manage: [] };
+    return { primary: [{ to: `${D}/parent/quran`, label: 'Home', icon: 'home' }, { to: `${D}/parent/quran/ledger`, label: 'Full ledger', icon: 'book' }, { to: `${D}/parent/messages`, label: 'Messages', icon: 'mail' }], manage: [] };
   }
   if (['admin', 'sub_admin', 'principal'].includes(role)) {
     // School office: people and classes up front, the Qur'an teaching pages grouped in one menu.
     const writer = role === 'admin';
     const quran = [
       { to: `${D}/quran-tracker`, label: 'Tracker', icon: 'book' },
+      { to: `${D}/quran-attendance`, label: 'Attendance', icon: 'attend' },
       ...(writer ? [
         { to: `${D}/quran-daily`, label: 'Daily sheet', icon: 'sheet' },
         { to: `${D}/quran-homework`, label: 'Homework', icon: 'pen' },
@@ -49,13 +50,15 @@ export const navFor = user => {
     if (writer) {
       primary.push(
         { to: `${D}/quran-daily`, label: 'Daily sheet', icon: 'sheet' },
+        { to: `${D}/quran-attendance`, label: 'Attendance', icon: 'attend' },
         { to: `${D}/quran-homework`, label: 'Homework', icon: 'pen' },
         { to: `${D}/quran-assessments`, label: 'Assessments', icon: 'check' }
       );
     }
     primary.push(
       { to: `${D}/quran-report`, label: 'Reports', icon: 'file' },
-      { to: `${D}/quran-digest`, label: 'Parent digest', icon: 'mail' }
+      { to: `${D}/quran-digest`, label: 'Parent digest', icon: 'mail' },
+      { to: `${D}/teacher/messages`, label: 'Messages', icon: 'mail' }
     );
     const manage = ['admin', 'sub_admin', 'principal'].includes(role) ? [
       { to: `${D}/student-management`, label: 'Students', icon: 'users' },

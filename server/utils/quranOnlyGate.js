@@ -8,7 +8,7 @@ const ALLOWED = new Set([
   'auth', 'quran-tracker', 'users', 'students', 'classes', 'parents', 'teachers', 'teacher-assignments',
   'subjects', 'class-subjects', 'sections', 'terms', 'academic-sessions', 'notices', 'settings', 'upload',
   'bulk-upload', 'school-setup', 'push', 'license', 'system', 'platform-billing', 'public', 'public-school',
-  'public-global-settings', 'public-inquiry', 'public-superadmin', 'payments', 'custom-pages'
+  'public-global-settings', 'public-inquiry', 'public-superadmin', 'payments', 'custom-pages', 'messages'
 ]);
 
 const TTL = 60 * 1000;

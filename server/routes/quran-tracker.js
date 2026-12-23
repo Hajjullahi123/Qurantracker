@@ -1039,6 +1039,10 @@ router.use(require('./quran-assess')({
   optInt, optFloat, optText, parseDate, recordsReadGuard, revisionFromLastContact, revisionDaysFrom, LEDGER_TYPES, CONTACT_TYPES
 }));
 
+router.use(require('./quran-attendance')({
+  WRITE_ROLES, staffTracker, canAccessClass, denied, parseDate, recordsReadGuard
+}));
+
 router.use(familyModule({
   WRITE_ROLES, staffTracker, canAccessClass, accessibleStudent, denied, optInt, optFloat, optText, parseDate,
   recordsReadGuard, loadEditableRecord, LEDGER_TYPES, CONTACT_TYPES, revisionFromLastContact

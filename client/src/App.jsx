@@ -131,6 +131,7 @@ const GlobalGalleryManagement = lazyRetry(() => import('./pages/superadmin/Globa
 const QuranTracker = lazyRetry(() => import('./pages/teacher/QuranTracker'));
 const QuranOverview = lazyRetry(() => import('./pages/quran/QuranOverview'));
 const QuranDailySheet = lazyRetry(() => import('./pages/quran/QuranDailySheet'));
+const QuranAttendance = lazyRetry(() => import('./pages/quran/QuranAttendance'));
 const QuranAssessments = lazyRetry(() => import('./pages/quran/QuranAssessments'));
 const QuranReportCard = lazyRetry(() => import('./pages/quran/QuranReportCard'));
 const QuranCertificate = lazyRetry(() => import('./pages/quran/QuranCertificate'));
@@ -452,6 +453,11 @@ function App() {
               <Route path="quran-daily" element={
                 <ProtectedRoute roles={['admin', 'teacher']}>
                   <QuranDailySheet />
+                </ProtectedRoute>
+              } />
+              <Route path="quran-attendance" element={
+                <ProtectedRoute roles={['admin', 'sub_admin', 'teacher', 'principal']}>
+                  <QuranAttendance />
                 </ProtectedRoute>
               } />
               <Route path="quran-assessments" element={

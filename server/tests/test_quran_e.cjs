@@ -34,7 +34,7 @@ const tok = (role, schoolId) => jwt.sign({ id: 9, role, schoolId }, 'x');
 (async () => {
   let r = await call('/api/fees/summary', tok('admin', 1)); ok(r.s === 403 && r.b.quranOnly === true, 'qo admin fees blocked ' + r.s);
   r = await call('/api/results/x', tok('student', 1)); ok(r.s === 403, 'qo student results blocked');
-  r = await call('/api/messages/unread-count', tok('parent', 1)); ok(r.s === 403, 'qo parent messages blocked');
+  r = await call('/api/messages/unread-count', tok('parent', 1)); ok(r.s === 200, 'qo parent messages open (parent-teacher messaging is part of the product)');
   r = await call('/api/attendance', tok('teacher', 1)); ok(r.s === 403, 'qo teacher attendance blocked');
   r = await call('/api/quran-tracker/overview', tok('teacher', 1)); ok(r.s === 200, 'qo quran allowed');
   r = await call('/api/users', tok('admin', 1)); ok(r.s === 200, 'qo users allowed');

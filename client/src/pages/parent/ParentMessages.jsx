@@ -115,7 +115,7 @@ const ParentMessages = () => {
  }
 
  if (!formMaster) {
- toast.error('Form master not found for this student');
+ toast.error('No halaqah teacher is assigned to this class yet');
  return;
  }
 
@@ -303,7 +303,7 @@ const ParentMessages = () => {
  </div>
  </div>
 
- <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mb-1">Mentor / Form Master</p>
+ <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mb-1">Halaqah teacher</p>
  <h2 className="text-xl font-black text-slate-900 tracking-tight leading-none mb-2">
  {formMaster.formMaster.user.firstName} {formMaster.formMaster.user.lastName}
  </h2>

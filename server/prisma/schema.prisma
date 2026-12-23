@@ -237,6 +237,7 @@ model School {
   quranAssessments            QuranAssessment[]
   quranCertificates           QuranCertificate[]
   quranHomework               QuranHomework[]
+  quranAttendance             QuranAttendance[]
   quranTargets                QuranTarget[]
   results                     Result[]
   resultPublications          ResultPublication[]
@@ -313,6 +314,7 @@ model User {
   quranAssessmentsGiven QuranAssessment[]     @relation("QuranAssessor")
   quranCertificatesIssued QuranCertificate[]  @relation("QuranCertIssuer")
   quranHomeworkSet     QuranHomework[]      @relation("QuranHomeworkTeacher")
+  quranAttendanceMarked QuranAttendance[]    @relation("QuranAttendanceMarker")
   verifiedAttendance StaffAttendance[]    @relation("AttendanceVerifier")
   staffAttendance    StaffAttendance[]    @relation("StaffUser")
   student            Student?
@@ -390,6 +392,7 @@ model Student {
   quranAssessments        QuranAssessment[]
   quranCertificates       QuranCertificate[]
   quranHomework           QuranHomework[]
+  quranAttendance         QuranAttendance[]
   results                 Result[]
   user                    User?                     @relation(fields: [userId], references: [id])
   parent                  Parent?                   @relation("StudentParent", fields: [parentId], references: [id])
@@ -508,6 +511,7 @@ model Class {
   fromPromotions         PromotionHistory[]  @relation("FromClass")
   quranTargets           QuranTarget[]
   quranHomework          QuranHomework[]
+  quranAttendance        QuranAttendance[]
   results                Result[]
   resultPublications     ResultPublication[]
   students               Student[]
@@ -2191,4 +2195,24 @@ model PlatformLead {
   updatedAt    DateTime  @updatedAt
 
   @@index([status, createdAt])
+}
+
+model QuranAttendance {
+  id         Int      @id @default(autoincrement())
+  schoolId   Int
+  classId    Int
+  studentId  Int
+  date       DateTime // the day, at 00:00 UTC
+  status     String   // present | late | absent | excused
+  note       String?
+  markedById Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  school     School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  class      Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  markedBy   User     @relation("QuranAttendanceMarker", fields: [markedById], references: [id])
+
+  @@unique([studentId, date])
+  @@index([schoolId, classId, date])
 }

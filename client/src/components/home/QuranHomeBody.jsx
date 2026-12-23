@@ -41,6 +41,7 @@ const QuranHomeBody = ({ studentId, ledgerTo }) => {
   const summary = get('homeSummary', `/api/quran-tracker/summary/student/${studentId}`);
   const records = get('homeRecords', `/api/quran-tracker/records/${studentId}`);
   const homework = get('homeHomework', `/api/quran-tracker/homework/student/${studentId}`);
+  const attendance = get('homeAttendance', `/api/quran-tracker/attendance/student/${studentId}?days=30`);
 
   if (summary.isLoading) return <div className="h-72 bg-white border-t-2 border-lapis-700 animate-pulse" />;
   if (summary.isError) {
@@ -133,6 +134,24 @@ const QuranHomeBody = ({ studentId, ledgerTo }) => {
           </Section>
         </div>
       </div>
+
+      {attendance.data?.summary && attendance.data.summary.total > 0 && (
+        <Section title="Attendance" aside={<span className="text-xs text-slate-500">last 30 days</span>}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
+            {[
+              ['Attendance', attendance.data.summary.rate != null ? `${attendance.data.summary.rate}%` : '–'],
+              ['In a row', attendance.data.summary.streak],
+              ['Absent', attendance.data.summary.absent],
+              ['Late', attendance.data.summary.late]
+            ].map(([k, v]) => (
+              <div key={k} className="border-l-2 border-gold-400 pl-3">
+                <p className="m-0 max-w-none text-left font-heading text-3xl text-lapis-800 leading-none">{v}</p>
+                <p className="m-0 mt-1 max-w-none text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">{k}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <Section title="Last eight weeks" aside={<span className="text-xs text-slate-500">entries per week</span>}>
         <div className="flex items-end gap-2 h-24" role="img" aria-label="Entries per week for the last eight weeks">
