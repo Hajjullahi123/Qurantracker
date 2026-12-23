@@ -242,6 +242,7 @@ model School {
   quranFeePlans               QuranFeePlan[]
   quranStudentFees            QuranStudentFee[]
   quranFeePayments            QuranFeePayment[]
+  quranSubmissions            QuranSubmission[]
   quranTargets                QuranTarget[]
   results                     Result[]
   resultPublications          ResultPublication[]
@@ -320,6 +321,8 @@ model User {
   quranHomeworkSet     QuranHomework[]      @relation("QuranHomeworkTeacher")
   quranAttendanceMarked QuranAttendance[]    @relation("QuranAttendanceMarker")
   quranFeesRecorded     QuranFeePayment[]    @relation("QuranFeeRecorder")
+  quranSubmitted        QuranSubmission[]    @relation("QuranSubmitter")
+  quranReviewed         QuranSubmission[]    @relation("QuranSubmissionReviewer")
   verifiedAttendance StaffAttendance[]    @relation("AttendanceVerifier")
   staffAttendance    StaffAttendance[]    @relation("StaffUser")
   student            Student?
@@ -399,6 +402,7 @@ model Student {
   quranHomework           QuranHomework[]
   quranAttendance         QuranAttendance[]
   quranStudentFee         QuranStudentFee?
+  quranSubmissions        QuranSubmission[]
   quranFeePayments        QuranFeePayment[]
   results                 Result[]
   user                    User?                     @relation(fields: [userId], references: [id])
@@ -2300,4 +2304,36 @@ model QuranFeePayment {
 
   @@index([schoolId, period])
   @@index([studentId, period])
+}
+
+// A recitation a student (or a parent for them) sends to the teacher, with the teacher's feedback.
+// The audio is kept in cloud storage; only its address is stored here.
+model QuranSubmission {
+  id               Int       @id @default(autoincrement())
+  schoolId         Int
+  studentId        Int
+  classId          Int?
+  submittedById    Int
+  surahNumber      Int?
+  ayahStart        Int?
+  ayahEnd          Int?
+  note             String?
+  audioUrl         String
+  status           String    @default("pending") // pending | reviewed
+  rating           String?   // Poor | Fair | Good | Excellent
+  tajweedTags      String    @default("")        // comma separated keys, e.g. ghunnah,madd
+  feedbackText     String?
+  feedbackAudioUrl String?
+  reviewedById     Int?
+  reviewedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  school           School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student          Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  submittedBy      User      @relation("QuranSubmitter", fields: [submittedById], references: [id])
+  reviewedBy       User?     @relation("QuranSubmissionReviewer", fields: [reviewedById], references: [id])
+
+  @@index([schoolId, status, createdAt])
+  @@index([studentId, createdAt])
+  @@index([classId, status])
 }

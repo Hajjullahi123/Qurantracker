@@ -7,10 +7,10 @@ export const navFor = user => {
     return { primary: [{ to: `${D}/superadmin`, label: 'Platform', icon: 'platform' }], manage: [] };
   }
   if (role === 'student') {
-    return { primary: [{ to: `${D}/student/quran`, label: 'Home', icon: 'home' }, { to: `${D}/quran-progress`, label: 'My ledger', icon: 'book' }, { to: `${D}/quran-halaqahs`, label: 'Halaqahs', icon: 'layers' }, { to: `${D}/quran-notices`, label: 'Notices', icon: 'bell' }, { to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }], manage: [] };
+    return { primary: [{ to: `${D}/student/quran`, label: 'Home', icon: 'home' }, { to: `${D}/quran-progress`, label: 'My ledger', icon: 'book' }, { to: `${D}/quran-halaqahs`, label: 'Halaqahs', icon: 'layers' }, { to: `${D}/quran-notices`, label: 'Notices', icon: 'bell' }, { to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }, { to: `${D}/quran-submissions`, label: 'Recite', icon: 'mic' }], manage: [] };
   }
   if (role === 'parent') {
-    return { primary: [{ to: `${D}/parent/quran`, label: 'Home', icon: 'home' }, { to: `${D}/parent/quran/ledger`, label: 'Full ledger', icon: 'book' }, { to: `${D}/parent/messages`, label: 'Messages', icon: 'mail' }, { to: `${D}/quran-halaqahs`, label: 'Halaqahs', icon: 'layers' }, { to: `${D}/quran-notices`, label: 'Notices', icon: 'bell' }, { to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }], manage: [] };
+    return { primary: [{ to: `${D}/parent/quran`, label: 'Home', icon: 'home' }, { to: `${D}/parent/quran/ledger`, label: 'Full ledger', icon: 'book' }, { to: `${D}/parent/messages`, label: 'Messages', icon: 'mail' }, { to: `${D}/quran-halaqahs`, label: 'Halaqahs', icon: 'layers' }, { to: `${D}/quran-notices`, label: 'Notices', icon: 'bell' }, { to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }, { to: `${D}/quran-submissions`, label: 'Recite', icon: 'mic' }], manage: [] };
   }
   if (['admin', 'sub_admin', 'principal'].includes(role)) {
     // School office: people and classes up front, the Qur'an teaching pages grouped in one menu.
@@ -20,13 +20,14 @@ export const navFor = user => {
       { to: `${D}/quran-attendance`, label: 'Attendance', icon: 'attend' },
       ...(writer ? [
         { to: `${D}/quran-daily`, label: 'Daily sheet', icon: 'sheet' },
+        { to: `${D}/quran-submissions`, label: 'Recitations', icon: 'mic' },
         { to: `${D}/quran-homework`, label: 'Homework', icon: 'pen' },
         { to: `${D}/quran-assessments`, label: 'Assessments', icon: 'check' }
       ] : []),
       { to: `${D}/quran-report`, label: 'Reports', icon: 'file' },
       { to: `${D}/quran-digest`, label: 'Parent digest', icon: 'mail' },
       { to: `${D}/quran-halaqahs`, label: 'Halaqahs', icon: 'layers' }, { to: `${D}/quran-notices`, label: 'Notices', icon: 'bell' },
-      ...(['admin', 'principal'].includes(role) ? [{ to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }] : []),
+      ...(['admin', 'principal'].includes(role) ? [{ to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }, { to: `${D}/quran-submissions`, label: 'Recite', icon: 'mic' }] : []),
       { to: `${D}/settings`, label: 'School settings', icon: 'cog' }
     ];
     return {

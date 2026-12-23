@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiHome, FiBookOpen, FiEdit3, FiClipboard, FiUserCheck, FiCheckSquare, FiFileText, FiMail, FiUsers, FiLayers, FiLink,
-  FiBell, FiCreditCard, FiSettings, FiGrid, FiMoreHorizontal, FiSearch, FiLogOut, FiKey, FiUser, FiDownload, FiChevronDown, FiX
+  FiBell, FiCreditCard, FiMic, FiSettings, FiGrid, FiMoreHorizontal, FiSearch, FiLogOut, FiKey, FiUser, FiDownload, FiChevronDown, FiX
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { usePWA } from '../../context/PWAContext';
@@ -16,7 +16,7 @@ import { navFor, ROLE_LABEL } from './navConfig';
 
 const ICONS = {
   home: FiHome, book: FiBookOpen, sheet: FiClipboard, attend: FiUserCheck, pen: FiEdit3, check: FiCheckSquare, file: FiFileText, mail: FiMail,
-  users: FiUsers, layers: FiLayers, link: FiLink, bell: FiBell, cash: FiCreditCard, cog: FiSettings, platform: FiGrid
+  users: FiUsers, layers: FiLayers, link: FiLink, bell: FiBell, cash: FiCreditCard, mic: FiMic, cog: FiSettings, platform: FiGrid
 };
 const Icon = ({ name, className = 'w-5 h-5' }) => { const C = ICONS[name] || FiBookOpen; return <C className={className} aria-hidden="true" />; };
 

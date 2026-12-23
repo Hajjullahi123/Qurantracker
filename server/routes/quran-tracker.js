@@ -1053,6 +1053,8 @@ router.use(require('./quran-halaqah')({
 
 router.use(require('./quran-fees')({ recordsReadGuard }));
 
+router.use(require('./quran-submissions')({ staffTracker, canAccessClass, recordsReadGuard, denied, WRITE_ROLES }));
+
 router.use(familyModule({
   WRITE_ROLES, staffTracker, canAccessClass, accessibleStudent, denied, optInt, optFloat, optText, parseDate,
   recordsReadGuard, loadEditableRecord, LEDGER_TYPES, CONTACT_TYPES, revisionFromLastContact
