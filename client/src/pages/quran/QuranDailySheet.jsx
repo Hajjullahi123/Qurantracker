@@ -5,6 +5,8 @@ import { api } from '../../api';
 import { toast } from '../../utils/toast';
 import SurahPicker from '../../components/quran/SurahPicker';
 import { surahInfo, juzOf } from '../../utils/quranData';
+import { useAuth } from '../../context/AuthContext';
+import { isNetworkError, saveDraft, loadDraft, clearDraft, cacheSet, cacheGet, outboxAdd, outboxList, flushOutbox } from '../../utils/offlineSheet';
 
 const STATUSES = ['Poor', 'Fair', 'Good', 'Excellent'];
 const STATUS_ON = { Poor: 'bg-rose-600 text-white', Fair: 'bg-amber-500 text-white', Good: 'bg-blue-600 text-white', Excellent: 'bg-emerald-600 text-white' };
@@ -38,25 +40,44 @@ function Segmented({ value, onChange, disabled }) {
 // Daily Hifz sheet: one screen to log Sabaq, Sabqi and Manzil for a whole class.
 const QuranDailySheet = () => {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const uid = user?.id;
+  const [restored, setRestored] = useState(false);
+  const [pending, setPending] = useState(() => outboxList(uid).length);
+  const [offline, setOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
   const [classId, setClassId] = useState('');
   const [date, setDate] = useState(today());
   const [rows, setRows] = useState({});
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
 
+  // Loads from the server and keeps a copy on this device; with no connection the last copy is used.
+  const readCached = async (name, url) => {
+    try {
+      const r = await api.get(url);
+      if (!r.ok) throw new Error(name);
+      const d = await r.json();
+      cacheSet(uid, name, d);
+      return d;
+    } catch (e) {
+      if (isNetworkError(e)) { const c = cacheGet(uid, name); if (c) return c; }
+      throw e;
+    }
+  };
+
   const classesQ = useQuery({
     queryKey: ['quranMyClasses'], retry: false,
-    queryFn: async () => { const r = await api.get('/api/quran-tracker/my-classes'); if (!r.ok) throw new Error('classes'); return r.json(); }
+    queryFn: () => readCached('classes', '/api/quran-tracker/my-classes')
   });
   useEffect(() => { if (!classId && classesQ.data?.length) setClassId(String(classesQ.data[0].id)); }, [classesQ.data, classId]);
 
   const sheetQ = useQuery({
     queryKey: ['quranSheet', classId, date], enabled: !!classId, retry: false, refetchOnWindowFocus: false,
-    queryFn: async () => { const r = await api.get(`/api/quran-tracker/sheet/${classId}?date=${date}`); if (!r.ok) throw new Error('sheet'); return r.json(); }
+    queryFn: () => readCached(`sheet:${classId}:${date}`, `/api/quran-tracker/sheet/${classId}?date=${date}`)
   });
   const revQ = useQuery({
     queryKey: ['quranRevisionClass', classId], enabled: !!classId, retry: false, refetchOnWindowFocus: false,
-    queryFn: async () => { const r = await api.get(`/api/quran-tracker/revision/class/${classId}`); if (!r.ok) throw new Error('rev'); return r.json(); }
+    queryFn: () => readCached(`rev:${classId}`, `/api/quran-tracker/revision/class/${classId}`)
   });
   const revBy = useMemo(() => new Map((revQ.data?.students || []).map(s => [s.id, s])), [revQ.data]);
 
@@ -67,9 +88,39 @@ const QuranDailySheet = () => {
     for (const s of sheetQ.data.students) {
       next[s.id] = { absent: false, sabaq: fromRecord(s.today.sabaq), sabqi: fromRecord(s.today.sabqi), manzil: fromRecord(s.today.manzil) };
     }
+    // Entries typed earlier on this device and not yet saved come back first.
+    const draft = loadDraft(uid, classId, date);
+    if (draft && draft.rows) {
+      for (const id of Object.keys(draft.rows)) if (next[id]) next[id] = draft.rows[id];
+      setRows(next); setDirty(true); setRestored(true);
+      return;
+    }
     setRows(next);
     setDirty(false);
+    setRestored(false);
   }, [sheetQ.data]);
+
+  // Keep what has been typed on the device until it is saved.
+  useEffect(() => {
+    if (dirty && classId && Object.keys(rows).length) saveDraft(uid, classId, date, rows);
+  }, [rows, dirty, classId, date, uid]);
+
+  // Send waiting sheets as soon as the connection is back.
+  const sendWaiting = async (quiet) => {
+    if (!outboxList(uid).length) { setPending(0); return; }
+    const r = await flushOutbox(uid, (u, d) => api.post(u, d));
+    setPending(r.left);
+    if (r.sent) { toast.success(`Sent ${r.sent} saved sheet${r.sent === 1 ? '' : 's'}`); qc.invalidateQueries({ queryKey: ['quranSheet'] }); qc.invalidateQueries({ queryKey: ['quranOverview'] }); }
+    if (r.rejected) toast.error(`${r.rejected} saved sheet${r.rejected === 1 ? ' was' : 's were'} refused by the server and removed`);
+    if (!quiet && r.left && !r.sent) toast.error('Still no connection. Your sheet is safe on this device.');
+  };
+  useEffect(() => {
+    const on = () => { setOffline(false); sendWaiting(true); };
+    const off = () => setOffline(true);
+    window.addEventListener('online', on); window.addEventListener('offline', off);
+    if (navigator.onLine) sendWaiting(true);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, [uid]);
 
   const patch = (id, part, p) => {
     setRows(r => ({ ...r, [id]: { ...r[id], [part]: { ...r[id][part], ...p } } }));
@@ -115,7 +166,7 @@ const QuranDailySheet = () => {
       if (res.ok) {
         const data = await res.json();
         toast.success(`Saved ${data.saved} entr${data.saved === 1 ? 'y' : 'ies'}`);
-        setDirty(false);
+        setDirty(false); setRestored(false); clearDraft(uid, classId, date);
         qc.invalidateQueries({ queryKey: ['quranSheet'] });
         qc.invalidateQueries({ queryKey: ['quranRevisionClass'] });
         qc.invalidateQueries({ queryKey: ['quranOverview'] });
@@ -123,15 +174,32 @@ const QuranDailySheet = () => {
         const err = await res.json().catch(() => ({}));
         if (res.status !== 403) toast.error(err.error || 'Could not save the sheet');
       }
-    } catch {
-      toast.error('Could not save the sheet');
+    } catch (e) {
+      if (isNetworkError(e) && outboxAdd(uid, { classId: Number(classId), date, rows: payload })) {
+        clearDraft(uid, classId, date); setDirty(false); setRestored(false); setPending(outboxList(uid).length);
+        toast.success('No connection. The sheet is saved on this device and will be sent when you are back online.');
+      } else {
+        toast.error('Could not save the sheet');
+      }
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-5 pb-40 md:pb-24">
+      {(offline || pending > 0 || restored) && (
+        <div role="status" className="bg-gold-50 border-l-4 border-gold-400 px-4 py-3 text-sm text-slate-700 space-y-1">
+          {offline && <p className="m-0 max-w-none text-left font-semibold">You are offline. You can keep filling the sheet; it is kept on this device.</p>}
+          {restored && <p className="m-0 max-w-none text-left">Entries you typed earlier were restored. Save the sheet to send them.</p>}
+          {pending > 0 && (
+            <p className="m-0 max-w-none text-left">
+              {pending} sheet{pending === 1 ? '' : 's'} saved on this device, waiting to be sent.{' '}
+              <button type="button" onClick={() => sendWaiting(false)} className="font-bold underline text-lapis-700">Send now</button>
+            </p>
+          )}
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-black text-slate-900 text-left mb-0">Daily Hifz Sheet</h1>
@@ -222,7 +290,7 @@ const QuranDailySheet = () => {
       </div>
 
       {students.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 lg:pl-72">
+        <div className="fixed bottom-16 md:bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
           <span className="text-sm text-slate-500">{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
           <button onClick={save} disabled={saving || !dirty} className="px-6 py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-40 transition">
             {saving ? 'Saving…' : 'Save sheet'}
