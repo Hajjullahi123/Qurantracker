@@ -239,6 +239,9 @@ model School {
   quranHomework               QuranHomework[]
   quranAttendance             QuranAttendance[]
   quranHalaqahs               QuranHalaqah[]
+  quranFeePlans               QuranFeePlan[]
+  quranStudentFees            QuranStudentFee[]
+  quranFeePayments            QuranFeePayment[]
   quranTargets                QuranTarget[]
   results                     Result[]
   resultPublications          ResultPublication[]
@@ -316,6 +319,7 @@ model User {
   quranCertificatesIssued QuranCertificate[]  @relation("QuranCertIssuer")
   quranHomeworkSet     QuranHomework[]      @relation("QuranHomeworkTeacher")
   quranAttendanceMarked QuranAttendance[]    @relation("QuranAttendanceMarker")
+  quranFeesRecorded     QuranFeePayment[]    @relation("QuranFeeRecorder")
   verifiedAttendance StaffAttendance[]    @relation("AttendanceVerifier")
   staffAttendance    StaffAttendance[]    @relation("StaffUser")
   student            Student?
@@ -394,6 +398,8 @@ model Student {
   quranCertificates       QuranCertificate[]
   quranHomework           QuranHomework[]
   quranAttendance         QuranAttendance[]
+  quranStudentFee         QuranStudentFee?
+  quranFeePayments        QuranFeePayment[]
   results                 Result[]
   user                    User?                     @relation(fields: [userId], references: [id])
   parent                  Parent?                   @relation("StudentParent", fields: [parentId], references: [id])
@@ -514,6 +520,7 @@ model Class {
   quranHomework          QuranHomework[]
   quranAttendance        QuranAttendance[]
   quranHalaqah           QuranHalaqah?
+  quranFeePlan           QuranFeePlan?
   results                Result[]
   resultPublications     ResultPublication[]
   students               Student[]
@@ -2237,4 +2244,60 @@ model QuranHalaqah {
   class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   @@index([schoolId])
+}
+
+// Monthly tuition for one halaqah (a class in the Qur'an product).
+model QuranFeePlan {
+  id            Int      @id @default(autoincrement())
+  schoolId      Int
+  classId       Int      @unique
+  monthlyAmount Float
+  startMonth    String   // YYYY-MM, the first month charged
+  updatedById   Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  school        School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  class         Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+}
+
+// A different monthly amount for one student (discount, scholarship, 0 = free). Without a row the halaqah amount applies.
+model QuranStudentFee {
+  id            Int      @id @default(autoincrement())
+  schoolId      Int
+  studentId     Int      @unique
+  monthlyAmount Float
+  note          String?
+  updatedById   Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  school        School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+}
+
+// One payment received. Payments are never deleted: a wrong one is voided with a reason.
+model QuranFeePayment {
+  id           Int       @id @default(autoincrement())
+  schoolId     Int
+  studentId    Int
+  period       String    // YYYY-MM the payment is for
+  amount       Float
+  method       String    @default("cash") // cash | transfer | pos | cheque | other
+  reference    String?
+  note         String?
+  receiptNo    String?
+  paidAt       DateTime  @default(now())
+  recordedById Int
+  voidedAt     DateTime?
+  voidReason   String?
+  createdAt    DateTime  @default(now())
+  school       School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student      Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  recordedBy   User      @relation("QuranFeeRecorder", fields: [recordedById], references: [id])
+
+  @@index([schoolId, period])
+  @@index([studentId, period])
 }
