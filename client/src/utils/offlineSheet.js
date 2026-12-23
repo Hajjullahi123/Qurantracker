@@ -12,20 +12,26 @@ const drop = key => { try { localStorage.removeItem(P + key); } catch { /* ignor
 
 export const isNetworkError = e => e instanceof TypeError || (typeof navigator !== 'undefined' && navigator.onLine === false);
 
-export const draftKey = (userId, classId, date) => `draft:${userId}:${classId}:${date}`;
-export const saveDraft = (userId, classId, date, rows) => write(draftKey(userId, classId, date), { rows, at: Date.now() });
-export const loadDraft = (userId, classId, date) => read(draftKey(userId, classId, date), null);
-export const clearDraft = (userId, classId, date) => drop(draftKey(userId, classId, date));
+// kind: 'sheet' (daily Hifz sheet) or 'attendance'.
+export const draftKey = (userId, classId, date, kind = 'sheet') => `draft:${userId}:${kind}:${classId}:${date}`;
+export const saveDraft = (userId, classId, date, rows, kind = 'sheet') => write(draftKey(userId, classId, date, kind), { rows, at: Date.now() });
+export const loadDraft = (userId, classId, date, kind = 'sheet') => read(draftKey(userId, classId, date, kind), null);
+export const clearDraft = (userId, classId, date, kind = 'sheet') => drop(draftKey(userId, classId, date, kind));
 
 export const cacheSet = (userId, name, value) => write(`cache:${userId}:${name}`, value);
 export const cacheGet = (userId, name) => read(`cache:${userId}:${name}`, null);
 
 const outKey = userId => `outbox:${userId}`;
 export const outboxList = userId => read(outKey(userId), []);
-// A newer sheet for the same class and day replaces the older one.
+// Where each kind of waiting item is sent. Only these addresses are ever used, whatever is stored.
+const ENDPOINTS = { sheet: '/api/quran-tracker/records/sheet', attendance: '/api/quran-tracker/attendance/sheet' };
+const kindOf = i => (i.kind === 'attendance' ? 'attendance' : 'sheet');
+const same = (a, b) => kindOf(a) === kindOf(b) && a.classId === b.classId && a.date === b.date;
+
+// A newer sheet of the same kind for the same class and day replaces the older one.
 export const outboxAdd = (userId, item) => {
-  const rest = outboxList(userId).filter(i => !(i.classId === item.classId && i.date === item.date));
-  rest.push({ ...item, at: Date.now() });
+  const rest = outboxList(userId).filter(i => !same(i, item));
+  rest.push({ ...item, kind: kindOf(item), at: Date.now() });
   return write(outKey(userId), rest.slice(-MAX_OUTBOX));
 };
 
@@ -36,9 +42,9 @@ export async function flushOutbox(userId, post) {
   let sent = 0, rejected = 0;
   for (const item of [...items]) {
     let res;
-    try { res = await post('/api/quran-tracker/records/sheet', { classId: item.classId, date: item.date, rows: item.rows }); } catch { break; }
-    if (res.ok) { sent++; items = items.filter(i => i !== item && !(i.classId === item.classId && i.date === item.date)); }
-    else if ([400, 403, 404, 422].includes(res.status)) { rejected++; items = items.filter(i => !(i.classId === item.classId && i.date === item.date)); }
+    try { res = await post(ENDPOINTS[kindOf(item)], { classId: item.classId, date: item.date, rows: item.rows }); } catch { break; }
+    if (res.ok) { sent++; items = items.filter(i => !same(i, item)); }
+    else if ([400, 403, 404, 422].includes(res.status)) { rejected++; items = items.filter(i => !same(i, item)); }
     else break;
     write(outKey(userId), items);
   }

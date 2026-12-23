@@ -27,7 +27,8 @@ export const navFor = user => {
       { to: `${D}/quran-report`, label: 'Reports', icon: 'file' },
       { to: `${D}/quran-digest`, label: 'Parent digest', icon: 'mail' },
       { to: `${D}/quran-halaqahs`, label: 'Halaqahs', icon: 'layers' }, { to: `${D}/quran-notices`, label: 'Notices', icon: 'bell' },
-      ...(['admin', 'principal'].includes(role) ? [{ to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }, { to: `${D}/quran-submissions`, label: 'Recite', icon: 'mic' }] : []),
+      ...(['admin', 'principal'].includes(role) ? [{ to: `${D}/quran-fees`, label: 'Fees', icon: 'cash' }] : []),
+      ...(writer ? [{ to: `${D}/teacher-assignments`, label: 'Subject assignments', icon: 'link' }] : []),
       { to: `${D}/settings`, label: 'School settings', icon: 'cog' }
     ];
     return {
@@ -36,8 +37,7 @@ export const navFor = user => {
         { to: `${D}/student-management`, label: 'Students', icon: 'users' },
         { to: `${D}/users`, label: 'Teachers & staff', icon: 'users' },
         { to: `${D}/manage-parents`, label: 'Parents', icon: 'users' },
-        { to: `${D}/class-management`, label: 'Classes', icon: 'layers' },
-        { to: `${D}/teacher-assignments`, label: 'Assignments', icon: 'link' }
+        { to: `${D}/class-management`, label: 'Classes', icon: 'layers' }
       ],
       manage: quran,
       manageLabel: "Qur'an & more"
@@ -53,6 +53,7 @@ export const navFor = user => {
       primary.push(
         { to: `${D}/quran-daily`, label: 'Daily sheet', icon: 'sheet' },
         { to: `${D}/quran-attendance`, label: 'Attendance', icon: 'attend' },
+        { to: `${D}/quran-submissions`, label: 'Recitations', icon: 'mic' },
         { to: `${D}/quran-homework`, label: 'Homework', icon: 'pen' },
         { to: `${D}/quran-assessments`, label: 'Assessments', icon: 'check' }
       );

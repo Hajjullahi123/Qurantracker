@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { toast } from '../../utils/toast';
 import { useAuth } from '../../context/AuthContext';
 import { FiCheck, FiSend } from 'react-icons/fi';
+import { isNetworkError, saveDraft, loadDraft, clearDraft, cacheSet, cacheGet, outboxAdd, outboxList, flushOutbox } from '../../utils/offlineSheet';
 
 const OPTIONS = [
   { key: 'present', label: 'Present', on: 'bg-lapis-700 text-white border-lapis-700' },
@@ -24,28 +25,75 @@ const QuranAttendance = () => {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [alerts, setAlerts] = useState([]);
+  const uid = user?.id;
+  const [restored, setRestored] = useState(false);
+  const [pending, setPending] = useState(() => outboxList(uid).filter(i => i.kind === 'attendance').length);
+  const [offline, setOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
+
+  // Loads from the server and keeps a copy on this device; with no connection the last copy is used.
+  const readCached = async (name, url) => {
+    try {
+      const r = await api.get(url);
+      if (!r.ok) throw new Error(name);
+      const d = await r.json();
+      cacheSet(uid, name, d);
+      return d;
+    } catch (e) {
+      if (isNetworkError(e)) { const c = cacheGet(uid, name); if (c) return c; }
+      throw e;
+    }
+  };
 
   const classesQ = useQuery({
     queryKey: ['quranMyClasses'], retry: false,
-    queryFn: async () => { const r = await api.get('/api/quran-tracker/my-classes'); if (!r.ok) throw new Error('classes'); return r.json(); }
+    queryFn: () => readCached('classes', '/api/quran-tracker/my-classes')
   });
   useEffect(() => { if (!classId && classesQ.data?.length) setClassId(String(classesQ.data[0].id)); }, [classesQ.data, classId]);
 
   const dayQ = useQuery({
     queryKey: ['quranAttendance', classId, date], enabled: !!classId, retry: false, refetchOnWindowFocus: false,
-    queryFn: async () => { const r = await api.get(`/api/quran-tracker/attendance/class/${classId}?date=${date}`); if (!r.ok) throw new Error('day'); return r.json(); }
+    queryFn: () => readCached(`att:${classId}:${date}`, `/api/quran-tracker/attendance/class/${classId}?date=${date}`)
   });
   const sumQ = useQuery({
     queryKey: ['quranAttendanceSummary', classId], enabled: !!classId, retry: false, refetchOnWindowFocus: false,
-    queryFn: async () => { const r = await api.get(`/api/quran-tracker/attendance/class-summary/${classId}?days=30`); if (!r.ok) throw new Error('summary'); return r.json(); }
+    queryFn: () => readCached(`attsum:${classId}`, `/api/quran-tracker/attendance/class-summary/${classId}?days=30`)
   });
 
   useEffect(() => {
     if (!dayQ.data) return;
     const next = {};
     for (const s of dayQ.data.students) next[s.id] = { status: s.status, note: s.note || '' };
-    setMarks(next); setDirty(false); setAlerts([]);
+    // Marks typed earlier on this device and not yet saved come back first.
+    const draft = loadDraft(uid, classId, date, 'attendance');
+    if (draft && draft.rows) {
+      for (const id of Object.keys(draft.rows)) if (next[id] !== undefined) next[id] = draft.rows[id];
+      setMarks(next); setDirty(true); setRestored(true); setAlerts([]);
+      return;
+    }
+    setMarks(next); setDirty(false); setAlerts([]); setRestored(false);
   }, [dayQ.data]);
+
+  // Keep what has been marked on the device until it is saved.
+  useEffect(() => {
+    if (dirty && classId && Object.keys(marks).length) saveDraft(uid, classId, date, marks, 'attendance');
+  }, [marks, dirty, classId, date, uid]);
+
+  // Send waiting sheets as soon as the connection is back.
+  const sendWaiting = async quiet => {
+    if (!outboxList(uid).length) { setPending(0); return; }
+    const r = await flushOutbox(uid, (u, d) => api.post(u, d));
+    setPending(outboxList(uid).filter(i => i.kind === 'attendance').length);
+    if (r.sent) { toast.success(`Sent ${r.sent} saved sheet${r.sent === 1 ? '' : 's'}`); qc.invalidateQueries({ queryKey: ['quranAttendance'] }); qc.invalidateQueries({ queryKey: ['quranAttendanceSummary'] }); }
+    if (r.rejected) toast.error(`${r.rejected} saved sheet${r.rejected === 1 ? ' was' : 's were'} refused by the server and removed`);
+    if (!quiet && r.left && !r.sent) toast.error('Still no connection. Your marks are safe on this device.');
+  };
+  useEffect(() => {
+    const on = () => { setOffline(false); sendWaiting(true); };
+    const off = () => setOffline(true);
+    window.addEventListener('online', on); window.addEventListener('offline', off);
+    if (navigator.onLine) sendWaiting(true);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, [uid]);
 
   const students = dayQ.data?.students || [];
   const setStatus = (id, status) => { setMarks(m => ({ ...m, [id]: { ...(m[id] || { note: '' }), status } })); setDirty(true); };
@@ -67,10 +115,16 @@ const QuranAttendance = () => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save attendance');
       toast.success(`Attendance saved for ${data.saved} student${data.saved === 1 ? '' : 's'}.`);
-      setDirty(false); setAlerts(data.alerts || []);
+      setDirty(false); setRestored(false); clearDraft(uid, classId, date, 'attendance'); setAlerts(data.alerts || []);
       qc.invalidateQueries({ queryKey: ['quranAttendanceSummary', classId] });
       qc.invalidateQueries({ queryKey: ['quranAttendance', classId, date] });
-    } catch (e) { toast.error(e.message || 'Could not save attendance'); }
+    } catch (e) {
+      if (isNetworkError(e) && outboxAdd(uid, { kind: 'attendance', classId: Number(classId), date, rows })) {
+        clearDraft(uid, classId, date, 'attendance'); setDirty(false); setRestored(false);
+        setPending(outboxList(uid).filter(i => i.kind === 'attendance').length);
+        toast.success('No connection. Attendance is saved on this device and will be sent when you are back online. Parent messages for absent students are not available until then.');
+      } else toast.error(e.message || 'Could not save attendance');
+    }
     finally { setSaving(false); }
   };
 
@@ -78,6 +132,18 @@ const QuranAttendance = () => {
 
   return (
     <div className="space-y-5 text-left">
+      {(offline || pending > 0 || restored) && (
+        <div role="status" className="bg-gold-50 border-l-4 border-gold-400 px-4 py-3 text-sm text-slate-700 space-y-1">
+          {offline && <p className="m-0 max-w-none text-left font-semibold">You are offline. You can keep marking; it is kept on this device.</p>}
+          {restored && <p className="m-0 max-w-none text-left">Marks you made earlier were restored. Save to send them.</p>}
+          {pending > 0 && (
+            <p className="m-0 max-w-none text-left">
+              {pending} attendance sheet{pending === 1 ? '' : 's'} saved on this device, waiting to be sent.{' '}
+              <button type="button" onClick={() => sendWaiting(false)} className="font-bold underline text-lapis-700">Send now</button>
+            </p>
+          )}
+        </div>
+      )}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="m-0 max-w-none text-left text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">Halaqah</p>
