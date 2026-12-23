@@ -238,6 +238,7 @@ model School {
   quranCertificates           QuranCertificate[]
   quranHomework               QuranHomework[]
   quranAttendance             QuranAttendance[]
+  quranHalaqahs               QuranHalaqah[]
   quranTargets                QuranTarget[]
   results                     Result[]
   resultPublications          ResultPublication[]
@@ -512,6 +513,7 @@ model Class {
   quranTargets           QuranTarget[]
   quranHomework          QuranHomework[]
   quranAttendance        QuranAttendance[]
+  quranHalaqah           QuranHalaqah?
   results                Result[]
   resultPublications     ResultPublication[]
   students               Student[]
@@ -2215,4 +2217,24 @@ model QuranAttendance {
 
   @@unique([studentId, date])
   @@index([schoolId, classId, date])
+}
+
+// Timetable details for one halaqah (a class in the Qur'an product): level, days, times and an online class link.
+model QuranHalaqah {
+  id          Int      @id @default(autoincrement())
+  schoolId    Int
+  classId     Int      @unique
+  level       String?
+  days        String   @default("") // comma separated: mon,tue,wed,thu,fri,sat,sun
+  startTime   String?  // HH:MM, 24 hour
+  endTime     String?
+  meetingUrl  String?  // https link to the online class (Zoom, Google Meet, Jitsi ...)
+  notes       String?
+  updatedById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
 }
