@@ -31,6 +31,7 @@ const AppShell = () => {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
   const [moreOpen, setMoreOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const menuRef = useRef(null);
@@ -157,20 +158,22 @@ const AppShell = () => {
 
         {nav.primary.length > 1 && (
           <nav aria-label="Sections" className="hidden md:block bg-lapis-700">
-            <div className="max-w-6xl mx-auto px-3 sm:px-5 flex items-stretch overflow-x-auto">
+            <div className="max-w-6xl mx-auto px-3 sm:px-5 flex items-stretch">
+              <div className="flex items-stretch overflow-x-auto flex-1 min-w-0">
               {nav.primary.map(i => (
                 <NavLink key={i.to} to={i.to} end={i.label === 'Home'} className={tabClass}><Icon name={i.icon} className="w-4 h-4" />{i.label}</NavLink>
               ))}
+              </div>
               {nav.manage.length > 0 && (
-                <div className="relative ml-auto" ref={manageRef}>
-                  <button onClick={() => setManageOpen(o => !o)} aria-haspopup="menu" aria-expanded={manageOpen}
+                <div className="relative shrink-0 border-l border-lapis-600" ref={manageRef}>
+                  <button onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenuPos({ top: r.bottom, right: Math.max(8, window.innerWidth - r.right) }); setManageOpen(o => !o); }} aria-haspopup="menu" aria-expanded={manageOpen}
                     className={`flex items-center gap-2 h-11 px-3.5 text-[13px] font-semibold ${nav.manage.some(m => location.pathname.startsWith(m.to)) ? 'text-white' : 'text-lapis-200 hover:text-white'}`}>
                     <FiSettings className="w-4 h-4" /> {nav.manageLabel || 'Manage'} <FiChevronDown className="w-3.5 h-3.5" />
                   </button>
                   {manageOpen && (
-                    <div role="menu" className="absolute right-0 top-full w-60 bg-white border border-lapis-200 shadow-lg z-50">
+                    <div role="menu" style={{ position: 'fixed', top: menuPos.top, right: menuPos.right }} className="w-60 max-h-[70vh] overflow-y-auto bg-white border border-lapis-200 shadow-lg z-50">
                       {nav.manage.map(m => (
-                        <NavLink key={m.to} to={m.to} role="menuitem"
+                        <NavLink key={m.to} to={m.to} role="menuitem" onClick={() => setManageOpen(false)}
                           className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 text-sm ${isActive ? 'bg-lapis-50 text-lapis-800 font-bold' : 'text-ink hover:bg-lapis-50'}`}>
                           <Icon name={m.icon} className="w-4 h-4 text-lapis-500" />{m.label}
                         </NavLink>
