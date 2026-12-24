@@ -142,6 +142,7 @@ const QuranAssessments = lazyRetry(() => import('./pages/quran/QuranAssessments'
 const QuranReportCard = lazyRetry(() => import('./pages/quran/QuranReportCard'));
 const QuranCertificate = lazyRetry(() => import('./pages/quran/QuranCertificate'));
 const QuranMushaf = lazyRetry(() => import('./pages/quran/QuranMushaf'));
+const QuranLive = lazyRetry(() => import('./pages/quran/QuranLive'));
 const QuranIjazah = lazyRetry(() => import('./pages/quran/QuranIjazah'));
 const QuranIjazahPrint = lazyRetry(() => import('./pages/quran/QuranIjazahPrint'));
 const QuranHomework = lazyRetry(() => import('./pages/quran/QuranHomework'));
@@ -517,6 +518,11 @@ function App() {
               <Route path="quran-report" element={
                 <ProtectedRoute roles={['admin', 'sub_admin', 'teacher', 'principal']}>
                   <QuranReportCard />
+                </ProtectedRoute>
+              } />
+              <Route path="quran-live/:classId" element={
+                <ProtectedRoute roles={['admin', 'sub_admin', 'teacher', 'principal', 'student', 'parent']}>
+                  <QuranLive />
                 </ProtectedRoute>
               } />
               <Route path="quran-mushaf" element={

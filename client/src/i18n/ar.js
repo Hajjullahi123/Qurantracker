@@ -878,5 +878,13 @@ export default {
  "The mushaf could not be loaded. Check the connection and try again.": "تعذّر تحميل المصحف. تحقق من الاتصال وحاول مرة أخرى.",
  "Previous page": "الصفحة السابقة",
  "Next page": "الصفحة التالية",
- "Text: The Noble Qur'an Encyclopedia (Uthmani, Hafs), CC BY-SA 4.0. Font: Amiri Quran.": "النص: موسوعة القرآن الكريم (الرسم العثماني، رواية حفص)، CC BY-SA 4.0. الخط: أميري قرآن."
+ "Text: The Noble Qur'an Encyclopedia (Uthmani, Hafs), CC BY-SA 4.0. Font: Amiri Quran.": "النص: موسوعة القرآن الكريم (الرسم العثماني، رواية حفص)، CC BY-SA 4.0. الخط: أميري قرآن.",
+ "Live class": "الحصة المباشرة",
+ "Join live class": "انضم إلى الحصة المباشرة",
+ "You are the host of this class.": "أنت مضيف هذه الحصة.",
+ "Allow the camera and microphone when your phone asks.": "اسمح بالكاميرا والميكروفون عندما يطلب هاتفك ذلك.",
+ "Live classes are not set up for this app yet.": "الحصص المباشرة غير مفعّلة في هذا التطبيق بعد.",
+ "Could not join the live class.": "تعذّر الانضمام إلى الحصة المباشرة.",
+ "The video could not be loaded. Check the connection and try again.": "تعذّر تحميل الفيديو. تحقق من الاتصال وحاول مرة أخرى.",
+ "Failed to join the live class": "تعذّر الانضمام إلى الحصة المباشرة"
 };

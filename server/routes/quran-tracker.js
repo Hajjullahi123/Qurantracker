@@ -1067,6 +1067,8 @@ router.use(require('./quran-submissions')({ staffTracker, canAccessClass, record
 
 router.use(require('./quran-ijazah')({ WRITE_ROLES, TRACKER_STAFF, staffTracker, canAccessClass, accessibleStudent, denied }));
 
+router.use(require('./quran-live')({ canAccessClass, denied }));
+
 router.use(familyModule({
   WRITE_ROLES, staffTracker, canAccessClass, accessibleStudent, denied, optInt, optFloat, optText, parseDate,
   recordsReadGuard, loadEditableRecord, LEDGER_TYPES, CONTACT_TYPES, revisionFromLastContact

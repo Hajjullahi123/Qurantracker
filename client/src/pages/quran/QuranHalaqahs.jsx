@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { toast } from '../../utils/toast';
 import { FiVideo, FiClock, FiEdit2 } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
 import { t } from '../../i18n';
 
 const DAYS = [
@@ -73,6 +74,8 @@ const QuranHalaqahs = () => {
     queryFn: async () => { const r = await api.get('/api/quran-tracker/halaqahs'); if (!r.ok) throw new Error('x'); return r.json(); }
   });
   const list = q.data || [];
+  const liveQ = useQuery({ queryKey: ['quranLiveConfig'], retry: false, staleTime: 5 * 60 * 1000, queryFn: async () => { const r = await api.get('/api/quran-tracker/live/config'); if (!r.ok) throw new Error('x'); return r.json(); } });
+  const liveOn = !!liveQ.data?.enabled;
   return (
     <div className="space-y-5">
       <header>
@@ -97,6 +100,7 @@ const QuranHalaqahs = () => {
             <p className="m-0 mt-3 max-w-none text-left text-sm text-slate-700 inline-flex items-center gap-2"><FiClock className="w-4 h-4 text-lapis-600" />{when(h)}</p>
             {h.notes && <p className="m-0 mt-2 max-w-none text-left text-sm text-slate-600">{h.notes}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-2">
+              {liveOn && <Link to={`/dashboard/quran-live/${h.classId}`} className="px-5 py-2 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800 inline-flex items-center gap-2"><FiVideo className="w-4 h-4" />{" "}{t("Join live class")}</Link>}
               {h.meetingUrl
                 ? <a href={h.meetingUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-2 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300 inline-flex items-center gap-2"><FiVideo className="w-4 h-4" />{" "}{t("Join online class")}</a>
                 : <span className="text-sm text-slate-500">{t("No online class link yet")}</span>}
