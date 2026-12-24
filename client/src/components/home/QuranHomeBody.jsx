@@ -96,7 +96,7 @@ const QuranHomeBody = ({ studentId, ledgerTo }) => {
                     <div className="text-left"><span className="block font-heading text-lg text-lapis-800 leading-tight">{t(l.title)}</span><span className="block text-[10.5px] text-slate-500">{t(l.note)}</span></div>
                     {r ? (
                       <div className="min-w-0 text-left">
-                        <p className="max-w-none text-left m-0 text-[15px] font-semibold text-ink truncate">{p.name}{p.ayahs && <span className="font-normal text-slate-500">{" "}{t("· ayah")}{" "}{p.ayahs}</span>} {p.ar && <span lang="ar" dir="rtl" className="font-quran text-lapis-600 ml-1">{p.ar}</span>}</p>
+                        <p className="max-w-none text-left m-0 text-[15px] font-semibold text-ink truncate">{r.surahNumber ? <Link to={`/dashboard/quran-mushaf?surah=${r.surahNumber}&from=${r.ayahStart || 1}&to=${r.ayahEnd || r.ayahStart || 1}`} className="hover:underline">{p.name}</Link> : p.name}{p.ayahs && <span className="font-normal text-slate-500">{" "}{t("· ayah")}{" "}{p.ayahs}</span>} {p.ar && <span lang="ar" dir="rtl" className="font-quran text-lapis-600 ml-1">{p.ar}</span>}</p>
                         <p className="max-w-none text-left m-0 text-xs text-slate-500">{dayText(r.date)}{r.teacher && ` · ${r.teacher.firstName}`}</p>
                       </div>
                     ) : <p className="max-w-none text-left m-0 text-sm text-slate-400">{t("Nothing recorded yet")}</p>}

@@ -1,0 +1,13 @@
+@font-face {
+  font-family: 'Amiri Quran';
+  src: url('../../assets/fonts/amiri-quran-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+.mushaf-page, .mushaf-page * { font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Traditional Arabic', serif; }
+.mushaf-page { color: #1c1917; }
+.mushaf-text { text-align: justify; text-align-last: center; line-height: 2.1; margin: 0 0 .6em; max-width: none; letter-spacing: 0; word-spacing: .04em; }
+.mushaf-end { color: #92400e; font-size: .8em; white-space: nowrap; }
+.mushaf-mark { white-space: pre-wrap; }
+.mushaf-mark { background: #fde68a; border-radius: .3em; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mushaf-surah-head { border: 2px solid #b45309; border-radius: .4em; text-align: center; padding: .15em .5em; margin: .6em 0; background: #fef3c7; font-size: 1em; }
+.mushaf-bismillah { font-size: .85em; margin-top: .1em; }

@@ -868,5 +868,15 @@ export default {
  "Write the reason (3 to 300 characters)": "اكتب السبب (من 3 إلى 300 حرف)",
  "Ijazah not found": "الإجازة غير موجودة",
  "This ijazah was already withdrawn.": "تم سحب هذه الإجازة من قبل.",
- "Student is required": "الطالب مطلوب"
+ "Student is required": "الطالب مطلوب",
+ "Mushaf": "المصحف",
+ "Read the Qur'an page by page, as in the Madinah mushaf.": "اقرأ القرآن صفحة صفحة كما في مصحف المدينة.",
+ "Text size": "حجم الخط",
+ "Smaller text": "خط أصغر",
+ "Larger text": "خط أكبر",
+ "Page": "الصفحة",
+ "The mushaf could not be loaded. Check the connection and try again.": "تعذّر تحميل المصحف. تحقق من الاتصال وحاول مرة أخرى.",
+ "Previous page": "الصفحة السابقة",
+ "Next page": "الصفحة التالية",
+ "Text: The Noble Qur'an Encyclopedia (Uthmani, Hafs), CC BY-SA 4.0. Font: Amiri Quran.": "النص: موسوعة القرآن الكريم (الرسم العثماني، رواية حفص)، CC BY-SA 4.0. الخط: أميري قرآن."
 };
