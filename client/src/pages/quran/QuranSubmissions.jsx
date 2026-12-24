@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import SurahPicker from '../../components/quran/SurahPicker';
 import AudioCapture from '../../components/quran/AudioCapture';
 import { surahInfo } from '../../utils/quranData';
+import RecitationPlayer from '../../components/quran/RecitationPlayer';
 
 const RATING_ON = { Poor: 'bg-rose-600 text-white border-rose-600', Fair: 'bg-amber-500 text-white border-amber-500', Good: 'bg-lapis-600 text-white border-lapis-600', Excellent: 'bg-emerald-600 text-white border-emerald-600' };
 const field = 'w-full border border-lapis-200 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:border-lapis-600';
@@ -27,7 +28,7 @@ function Feedback({ s, tags }) {
         {s.tajweedTags.map(t => <span key={t} className="px-2 py-0.5 text-xs font-bold bg-lapis-50 text-lapis-700">{tags[t] || t}</span>)}
       </div>
       {s.feedbackText && <p className="m-0 max-w-none text-left text-sm text-slate-800 whitespace-pre-line">{s.feedbackText}</p>}
-      {s.feedbackAudioUrl && <audio controls preload="none" src={s.feedbackAudioUrl} className="w-full h-9" />}
+      {s.feedbackAudioUrl && <RecitationPlayer url={s.feedbackAudioUrl} />}
     </div>
   );
 }
@@ -108,7 +109,7 @@ function Family() {
               <span className="text-xs text-slate-500">{fmt(s.createdAt)}{s.status === 'pending' ? ' · waiting' : ''}</span>
             </div>
             {s.note && <p className="m-0 max-w-none text-left text-sm text-slate-600">{s.note}</p>}
-            <audio controls preload="none" src={s.audioUrl} className="w-full h-9 mt-2" />
+            <RecitationPlayer url={s.audioUrl} className="w-full h-9 mt-2" />
             <Feedback s={s} tags={tags} />
             {s.status === 'pending' && <button type="button" onClick={() => remove(s)} className="mt-2 text-xs font-bold text-rose-700 underline">Take back</button>}
           </li>
@@ -201,7 +202,7 @@ function Teacher() {
               <span className="text-xs text-slate-500">{fmt(s.createdAt)}</span>
             </div>
             {s.note && <p className="m-0 max-w-none text-left text-sm text-slate-600">{s.note}</p>}
-            <audio controls preload="none" src={s.audioUrl} className="w-full h-9 mt-2" />
+            <RecitationPlayer url={s.audioUrl} className="w-full h-9 mt-2" />
             {s.status === 'reviewed' && <Feedback s={s} tags={cfg.tags} />}
             <button type="button" onClick={() => setOpen(open === s.id ? null : s.id)} className="mt-3 px-4 py-1.5 bg-lapis-700 text-white text-xs font-bold">{open === s.id ? 'Close' : s.status === 'reviewed' ? 'Edit feedback' : 'Give feedback'}</button>
             {open === s.id && <ReviewForm s={s} cfg={cfg} onDone={done} />}

@@ -55,11 +55,15 @@ function readReview(body, hasFeedbackAudio) {
   return { value: { rating, tajweedTags: tags.join(','), feedbackText } };
 }
 
+// Private recordings are played through the app (it checks who is asking); older public links are returned as they are.
+const isPrivate = v => typeof v === 'string' && v.startsWith('private:');
+const audioPath = (s, kind) => `/api/quran-tracker/submissions/${s.id}/${kind}`;
+
 const present = (s, studentById) => ({
   id: s.id, studentId: s.studentId, student: studentById ? studentById.get(s.studentId) || null : undefined,
-  surahNumber: s.surahNumber, ayahStart: s.ayahStart, ayahEnd: s.ayahEnd, note: s.note, audioUrl: s.audioUrl,
+  surahNumber: s.surahNumber, ayahStart: s.ayahStart, ayahEnd: s.ayahEnd, note: s.note, audioUrl: isPrivate(s.audioUrl) ? audioPath(s, 'audio') : s.audioUrl,
   status: s.status, rating: s.rating, tajweedTags: s.tajweedTags ? s.tajweedTags.split(',') : [],
-  feedbackText: s.feedbackText, feedbackAudioUrl: s.feedbackAudioUrl, reviewedAt: s.reviewedAt, createdAt: s.createdAt
+  feedbackText: s.feedbackText, feedbackAudioUrl: isPrivate(s.feedbackAudioUrl) ? audioPath(s, 'feedback-audio') : s.feedbackAudioUrl, reviewedAt: s.reviewedAt, createdAt: s.createdAt
 });
 
 module.exports = ctx => {
@@ -115,7 +119,7 @@ module.exports = ctx => {
       if (pending >= MAX_PENDING) return res.status(429).json({ error: 'There are already several recitations waiting for the teacher. Please wait for feedback first.' });
       if (today >= MAX_PER_DAY) return res.status(429).json({ error: 'The daily limit for recitations was reached. Try again tomorrow.' });
       let url;
-      try { url = await storage.uploadAudio(req.file.buffer, 'quran-submissions'); } catch (e) { console.error('[Quran submission] upload failed:', e.message); }
+      try { url = await storage.uploadPrivateAudio(req.file.buffer, 'quran-submissions'); } catch (e) { console.error('[Quran submission] upload failed:', e.message); }
       if (!url) return res.status(502).json({ error: 'The recording could not be stored. Please try again.' });
       const row = await prisma.quranSubmission.create({ data: { ...read.value, schoolId: req.schoolId, studentId: st.id, classId: st.classId, submittedById: req.user.id, audioUrl: url } });
       res.status(201).json(present(row));
@@ -163,6 +167,36 @@ module.exports = ctx => {
     }
   });
 
+  // Plays a private recording. Staff of the halaqah, the student and the student's parents may listen; nobody else.
+  async function canHear(req, row) {
+    const role = req.user.role;
+    if (role === 'student' || role === 'parent') {
+      const st = await prisma.student.findFirst({ where: { id: row.studentId, schoolId: req.schoolId, OR: [{ userId: req.user.id }, { parent: { userId: req.user.id } }] }, select: { id: true } });
+      return !!st;
+    }
+    return !!row.classId && (await canAccessClass(req, row.classId));
+  }
+  const streamAudio = field => async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const row = Number.isInteger(id) ? await prisma.quranSubmission.findFirst({ where: { id, schoolId: req.schoolId } }) : null;
+      if (!row) return res.status(404).json({ error: 'Recitation not found' });
+      if (!(await canHear(req, row))) return res.status(403).json({ error: 'You cannot listen to this recording.' });
+      if (!isPrivate(row[field])) return res.status(404).json({ error: 'There is no recording here.' });
+      const audio = await storage.openAudio(row[field]);
+      const type = /^(audio|video)\//.test(audio.contentType) ? audio.contentType : 'application/octet-stream';
+      res.set({ 'Content-Type': type, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+      if (audio.length) res.set('Content-Length', String(audio.length));
+      audio.stream.on('error', () => res.destroy());
+      audio.stream.pipe(res);
+    } catch (error) {
+      console.error('Recording stream error:', error.message);
+      if (!res.headersSent) res.status(502).json({ error: 'The recording could not be loaded. Please try again.' });
+    }
+  };
+  router.get('/submissions/:id/audio', authenticate, streamAudio('audioUrl'));
+  router.get('/submissions/:id/feedback-audio', authenticate, streamAudio('feedbackAudioUrl'));
+
   async function reviewable(req, res) {
     const id = parseInt(req.params.id, 10);
     if (!Number.isInteger(id)) { res.status(400).json({ error: 'Invalid recitation' }); return null; }
@@ -194,8 +228,9 @@ module.exports = ctx => {
     try {
       if (!req.file || !req.file.size) return res.status(400).json({ error: 'No recording received.' });
       let url;
-      try { url = await storage.uploadAudio(req.file.buffer, 'quran-feedback'); } catch (e) { console.error('[Quran feedback] upload failed:', e.message); }
+      try { url = await storage.uploadPrivateAudio(req.file.buffer, 'quran-feedback'); } catch (e) { console.error('[Quran feedback] upload failed:', e.message); }
       if (!url) return res.status(502).json({ error: 'The recording could not be stored. Please try again.' });
+      if (isPrivate(req.submission.feedbackAudioUrl)) storage.deleteAudio(req.submission.feedbackAudioUrl);
       const updated = await prisma.quranSubmission.update({ where: { id: req.submission.id }, data: { feedbackAudioUrl: url, status: 'reviewed', reviewedById: req.user.id, reviewedAt: new Date() } });
       res.status(201).json(present(updated));
     } catch (error) {
@@ -214,6 +249,7 @@ module.exports = ctx => {
       if (row.status !== 'pending') return res.status(409).json({ error: 'This recitation has already been answered.' });
       await prisma.quranSubmission.delete({ where: { id } });
       res.json({ removed: true });
+      for (const ref of [row.audioUrl, row.feedbackAudioUrl]) if (isPrivate(ref)) storage.deleteAudio(ref);
     } catch (error) {
       console.error('Submission delete error:', error);
       res.status(500).json({ error: 'Failed to remove the recitation' });

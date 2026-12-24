@@ -9,8 +9,11 @@ const reg = (p, exp) => { require.cache[require.resolve(p)] = { id: p, filename:
 let storageOn = true; const uploads = [];
 const storage = {
   get isCloudinaryConfigured() { return storageOn; },
-  uploadAudio: async (buf, folder) => { uploads.push([buf.length, folder]); return `https://res.cloudinary.com/demo/video/upload/${folder}/${uploads.length}.webm`; }
+  uploadPrivateAudio: async (buf, folder) => { uploads.push([buf.length, folder]); return `private:school_management/${folder}/abc${uploads.length}XYZ123.webm`; },
+  openAudio: async ref => { opened.push(ref); if (streamFails) throw new Error('down'); return { stream: require('stream').Readable.from([Buffer.from('AUDIO')]), contentType: 'video/webm', length: 5 }; },
+  deleteAudio: async ref => { deleted.push(ref); return true; }
 };
+const opened = [], deleted = []; let streamFails = false;
 reg(S + 'services/storageService.js', storage);
 const sent = [];
 reg(S + 'services/PushService.js', { sendNotification: async (uid, sid, p) => { sent.push([uid, p.title]); return []; }, PUSH_ENABLED: true });
@@ -22,6 +25,7 @@ const prisma = {
     findFirst: async ({ where }) => {
       if (where.userId === 31) return kid;
       if (where.id === 11 && where.parent && where.parent.userId === 41) return kid;
+      if (where.OR) return where.OR.some(c => c.userId === 31 || (c.parent && c.parent.userId === 41)) ? kid : null;
       if (where.id === 11 && !where.parent) return { userId: 31, parent: { userId: 41 } };
       return null;
     },
@@ -94,7 +98,7 @@ const form = (path, token, fields, { type = 'audio/webm', size = 2000 } = {}) =>
   r = await form('/q/submissions', tok('student', 31), {}, { size: 5 * 1024 * 1024 + 10 }); ok(r.s === 413, 'file over 5 MB refused: ' + r.s);
   r = await form('/q/submissions', tok('student', 31), { surahNumber: 300 }); ok(r.s === 400, 'bad surah refused: ' + r.s);
   r = await form('/q/submissions', tok('student', 31), { surahNumber: 67, ayahStart: 1, ayahEnd: 10, note: 'first try' });
-  ok(r.s === 201 && r.b.status === 'pending' && /cloudinary/.test(r.b.audioUrl) && uploads[0][1] === 'quran-submissions', 'student sends a recitation: ' + r.s);
+  ok(r.s === 201 && r.b.status === 'pending' && r.b.audioUrl === '/api/quran-tracker/submissions/1/audio' && !/private|cloudinary/.test(JSON.stringify(r.b)) && rows[0].audioUrl.startsWith('private:') && uploads[0][1] === 'quran-submissions', 'student sends a recitation, the stored reference stays server side: ' + r.s + JSON.stringify(r.b));
   await new Promise(x => setTimeout(x, 30)); ok(sent.some(s => s[0] === 7 && /recitation/i.test(s[1])), 'the class teacher is notified');
   r = await form('/q/submissions', tok('parent', 41), { studentId: 11 }); ok(r.s === 201 && rows[1].submittedById === 41, 'parent sends for the child');
   r = await call('GET', '/q/submissions?classId=1&status=pending', tok('teacher', 7)); ok(r.s === 200 && r.b.length === 2 && r.b[0].student === 'Amina Yusuf', 'teacher sees the queue with names: ' + r.s);
@@ -106,13 +110,30 @@ const form = (path, token, fields, { type = 'audio/webm', size = 2000 } = {}) =>
   r = await call('PUT', '/q/submissions/1/review', tok('teacher', 7), { rating: 'Good', tajweedTags: ['ghunnah', 'madd'], feedbackText: 'Mashallah, watch the ghunnah.' });
   ok(r.s === 200 && r.b.status === 'reviewed' && r.b.tajweedTags.join() === 'ghunnah,madd', 'teacher reviews: ' + r.s);
   await new Promise(x => setTimeout(x, 30)); ok(sent.filter(s => /Feedback/.test(s[1])).map(s => s[0]).sort().join() === '31,41', 'student and parent are notified');
-  r = await form('/q/submissions/1/feedback-audio', tok('teacher', 7), {}); ok(r.s === 201 && /quran-feedback/.test(r.b.feedbackAudioUrl), 'teacher adds a voice note: ' + r.s);
+  r = await form('/q/submissions/1/feedback-audio', tok('teacher', 7), {}); ok(r.s === 201 && r.b.feedbackAudioUrl === '/api/quran-tracker/submissions/1/feedback-audio' && /quran-feedback/.test(rows[0].feedbackAudioUrl), 'teacher adds a voice note: ' + r.s);
+  const bytes = (path, token) => new Promise(rs => { const q = http.request({ port: srv.address().port, path, method: 'GET', headers: token ? { authorization: 'Bearer ' + token } : {} }, res => { const c = []; res.on('data', d => c.push(d)); res.on('end', () => rs({ s: res.statusCode, h: res.headers, body: Buffer.concat(c).toString() })); }); q.end(); });
+  r = await bytes('/q/submissions/1/audio', tok('student', 31)); ok(r.s === 200 && r.body === 'AUDIO' && /no-store/.test(r.h['cache-control']) && r.h['content-type'] === 'video/webm', 'the student hears their own recording: ' + r.s);
+  r = await bytes('/q/submissions/1/audio', tok('parent', 41)); ok(r.s === 200, 'the parent hears it: ' + r.s);
+  r = await bytes('/q/submissions/1/audio', tok('teacher', 7)); ok(r.s === 200, 'the class teacher hears it: ' + r.s);
+  r = await bytes('/q/submissions/1/audio', tok('teacher', 8)); ok(r.s === 403, 'a teacher of another class cannot: ' + r.s);
+  r = await bytes('/q/submissions/1/audio', tok('parent', 99)); ok(r.s === 403, 'another parent cannot: ' + r.s);
+  r = await bytes('/q/submissions/1/audio', tok('student', 77)); ok(r.s === 403, 'another student cannot: ' + r.s);
+  r = await bytes('/q/submissions/1/audio', null); ok(r.s === 401, 'no sign-in is 401: ' + r.s);
+  r = await bytes('/q/submissions/1/feedback-audio', tok('parent', 41)); ok(r.s === 200 && r.body === 'AUDIO', 'the family hears the voice feedback: ' + r.s);
+  r = await bytes('/q/submissions/2/feedback-audio', tok('parent', 41)); ok(r.s === 404, 'no voice note yet is 404: ' + r.s);
+  r = await bytes('/q/submissions/abc/audio', tok('parent', 41)); ok(r.s === 404, 'bad id is 404: ' + r.s);
+  streamFails = true; r = await bytes('/q/submissions/1/audio', tok('student', 31)); ok(r.s === 502, 'storage trouble is a clean 502: ' + r.s); streamFails = false;
+  rows.push({ id: 60, studentId: 11, classId: 1, status: 'pending', audioUrl: 'https://res.cloudinary.com/demo/video/upload/old.webm', feedbackAudioUrl: null, submittedById: 41, tajweedTags: '' });
+  r = await call('GET', '/q/submissions/student/11', tok('parent', 41)); ok(r.b.find(x => x.id === 60).audioUrl.startsWith('https://res.cloudinary.com'), 'older public links are returned unchanged');
+  r = await bytes('/q/submissions/60/audio', tok('parent', 41)); ok(r.s === 404, 'an older public recording has no private stream: ' + r.s);
+  rows.pop();
   r = await form('/q/submissions/1/feedback-audio', tok('student', 31), {}); ok(r.s === 403, 'a student cannot add a voice note: ' + r.s);
   r = await call('GET', '/q/submissions/student/11', tok('parent', 41)); ok(r.s === 200 && r.b.length === 2, 'parent reads the child list');
   r = await call('GET', '/q/submissions/student/11', tok('parent', 55)); ok(r.s === 403, 'another parent is refused');
   r = await call('DELETE', '/q/submissions/1', tok('student', 31)); ok(r.s === 409, 'an answered recitation cannot be removed: ' + r.s);
   r = await call('DELETE', '/q/submissions/2', tok('student', 31)); ok(r.s === 403, 'cannot remove what someone else sent: ' + r.s);
   r = await call('DELETE', '/q/submissions/2', tok('parent', 41)); ok(r.s === 200 && rows.length === 1, 'sender removes a pending recitation: ' + r.s);
+  await new Promise(x => setTimeout(x, 30)); ok(deleted.length === 1 && deleted[0].startsWith('private:'), 'removing a recitation deletes the stored file');
   for (let i = 0; i < 10; i++) rows.push({ id: 100 + i, studentId: 11, status: 'pending' });
   r = await form('/q/submissions', tok('student', 31), {}); ok(r.s === 429, 'too many waiting recitations is 429: ' + r.s);
   srv.close(); console.log(fail ? fail + ' FAILED' : 'ALL PASSED', pass); process.exit(fail ? 1 : 0);
