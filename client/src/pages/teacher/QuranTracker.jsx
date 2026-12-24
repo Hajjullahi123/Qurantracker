@@ -9,6 +9,7 @@ import { formatDateVerbose } from '../../utils/formatters';
 import SurahPicker from '../../components/quran/SurahPicker';
 import AudioCapture from '../../components/quran/AudioCapture';
 import RecitationPlayer from '../../components/quran/RecitationPlayer';
+import TajweedChips from '../../components/quran/TajweedChips';
 import { surahByName } from '../../utils/quranData';
 import SurahName from '../../components/quran/SurahName';
 import { hijriDate } from '../../utils/hijri';
@@ -682,6 +683,7 @@ const QuranTracker = () => {
                               {record.pages && <span>Pages: <span className="font-medium">{record.pages}</span></span>}
                             </div>
                             {record.comments && <p className="text-xs text-gray-500 mt-2 italic">"{record.comments}"</p>}
+                            <TajweedChips csv={record.tajweedTags} className="mt-2" />
                             {record.audioUrl && <RecitationPlayer url={record.audioUrl} className="mt-2 w-full max-w-sm h-9" />}
                           </div>
                           <div className="flex gap-2">

@@ -1,11 +1,65 @@
 import React, { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { toast } from '../../utils/toast';
 import { formatDateVerbose } from '../../utils/formatters';
+import { useAuth } from '../../context/AuthContext';
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const hourLabel = h => `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'am' : 'pm'}`;
+
+// Office only: switch the automatic weekly update on, choose the day and hour, or send this week's now.
+function AutoSchedule({ canEdit }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['quranDigestSchedule'], retry: false, queryFn: async () => { const r = await api.get('/api/quran-tracker/digest/schedule'); if (!r.ok) throw new Error('x'); return r.json(); } });
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (q.data) setForm({ enabled: q.data.enabled, weekday: q.data.weekday, hour: q.data.hour }); }, [q.data]);
+  if (q.isError || !form) return null;
+  const dirty = form.enabled !== q.data.enabled || form.weekday !== q.data.weekday || form.hour !== q.data.hour;
+  const save = async () => {
+    setBusy(true);
+    try {
+      const r = await api.put('/api/quran-tracker/digest/schedule', form);
+      if (r.ok) { toast.success(form.enabled ? 'Automatic weekly update saved' : 'Automatic weekly update is off'); qc.invalidateQueries({ queryKey: ['quranDigestSchedule'] }); }
+      else { const e = await r.json().catch(() => ({})); toast.error(e.error || 'Could not save'); }
+    } catch { toast.error('Could not save'); } finally { setBusy(false); }
+  };
+  const sendNow = async () => {
+    if (!window.confirm('Send this week\'s update to every family now?')) return;
+    setBusy(true);
+    try {
+      const r = await api.post('/api/quran-tracker/digest/run-now', {});
+      if (r.ok) { const d = await r.json(); toast.success(d.created ? `Update stored for ${d.created} student${d.created === 1 ? '' : 's'}; ${d.pushed} parent${d.pushed === 1 ? '' : 's'} notified` : 'Nothing new to send today'); qc.invalidateQueries({ queryKey: ['quranDigestSchedule'] }); }
+      else { const e = await r.json().catch(() => ({})); toast.error(e.error || 'Could not send'); }
+    } catch { toast.error('Could not send'); } finally { setBusy(false); }
+  };
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+      <div>
+        <div className="font-black text-slate-900 text-left">Automatic weekly update</div>
+        <p className="text-xs text-slate-500 max-w-none text-left m-0">Each week the app stores a summary for every student and sends the parent a notification. Parents read it under Weekly in the app. A halaqah with no entries that week is skipped. Times use {q.data.timezone}.</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+          <input type="checkbox" disabled={!canEdit} checked={form.enabled} onChange={e => setForm(f => ({ ...f, enabled: e.target.checked }))} className="w-4 h-4" /> Send automatically
+        </label>
+        <label className="block"><span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Day</span>
+          <select disabled={!canEdit} value={form.weekday} onChange={e => setForm(f => ({ ...f, weekday: Number(e.target.value) }))} className="border border-slate-200 rounded-xl px-3 py-2 bg-white">{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select></label>
+        <label className="block"><span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">From</span>
+          <select disabled={!canEdit} value={form.hour} onChange={e => setForm(f => ({ ...f, hour: Number(e.target.value) }))} className="border border-slate-200 rounded-xl px-3 py-2 bg-white">{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hourLabel(h)}</option>)}</select></label>
+        {canEdit && <button onClick={save} disabled={busy || !dirty} className="px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-40">Save</button>}
+        {canEdit && <button onClick={sendNow} disabled={busy} className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:border-slate-300 disabled:opacity-40">Send this week's update now</button>}
+      </div>
+      {q.data.lastRunKey && <p className="text-xs text-slate-500 max-w-none text-left m-0">Last sent: {formatDateVerbose(q.data.lastRunKey)}</p>}
+    </div>
+  );
+}
 
 // Weekly parent digest: one WhatsApp message per student, ready to send from the teacher's own phone or WhatsApp Web.
 const QuranDigest = () => {
+  const { user } = useAuth();
+  const office = ['admin', 'principal', 'sub_admin'].includes(user?.role);
   const [classId, setClassId] = useState('');
   const [sent, setSent] = useState({});
   const [open, setOpen] = useState(null);
@@ -25,6 +79,7 @@ const QuranDigest = () => {
         <h1 className="text-2xl font-black text-slate-900 text-left mb-0">Weekly Parent Digest</h1>
         <p className="text-sm text-slate-500 max-w-none text-left">A short Qur'an update for each family, covering the last 7 days{q.data ? ` (${formatDateVerbose(q.data.from)} to ${formatDateVerbose(q.data.to)})` : ''}. Tap WhatsApp to open the message, then press send.</p>
       </div>
+      {office && <AutoSchedule canEdit={user.role === 'admin'} />}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-wrap items-end gap-4">
         <label className="block"><span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Class</span>
           <select value={classId} onChange={e => { setClassId(e.target.value); setSent({}); }} className="border border-slate-200 rounded-xl px-3 py-2 bg-white min-w-[10rem]">

@@ -10,11 +10,7 @@ const { logAction } = require('../utils/audit');
 const storage = require('../services/storageService');
 
 const RATINGS = ['Poor', 'Fair', 'Good', 'Excellent'];
-const TAGS = {
-  makharij: 'Articulation points', sifat: 'Letter characteristics', madd: 'Madd (lengthening)', ghunnah: 'Ghunnah',
-  idgham: 'Idgham', ikhfa: 'Ikhfa', iqlab: 'Iqlab', izhar: 'Izhar', qalqalah: 'Qalqalah',
-  tafkhim: 'Heavy and light letters', waqf: 'Stopping and starting', harakat: 'Vowel marks', hifz: 'Memory slip'
-};
+const { TAGS } = require('../utils/tajweedTags');
 const AUDIO_TYPES = ['audio/webm', 'video/webm', 'audio/mp4', 'audio/x-m4a', 'audio/m4a', 'audio/aac', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-wav'];
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 const MAX_PENDING = 10;

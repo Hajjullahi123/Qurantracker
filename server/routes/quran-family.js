@@ -67,10 +67,20 @@ const presentHomework = h => ({
   ...(h.student ? { studentName: h.student.user ? `${h.student.user.firstName} ${h.student.user.lastName}`.trim() : null } : {})
 });
 
+const { tagLabels, tagList } = require('../utils/tajweedTags');
+
+// The most frequent tajweed notes in a list of records (up to three), as readable labels.
+function topTajweed(records, max = 3) {
+  const count = new Map();
+  for (const r of records) for (const k of tagList(r.tajweedTags)) count.set(k, (count.get(k) || 0) + 1);
+  const keys = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max).map(e => e[0]);
+  return tagLabels(keys.join(','));
+}
+
 const fmtDay = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 // The WhatsApp text for one student. Plain facts only: no scores of other children, no passwords.
-function buildDigestMessage({ schoolName, studentName, parentName, from, to, entries, lastLesson, averageStatus, overdue, homework }) {
+function buildDigestMessage({ schoolName, studentName, parentName, from, to, entries, lastLesson, averageStatus, overdue, homework, tajweed = [] }) {
   const lines = [];
   lines.push(`Assalamu alaikum${parentName ? ` ${parentName}` : ''},`);
   lines.push(`Qur'an update for *${studentName}* from ${schoolName} (${fmtDay(from)} to ${fmtDay(to)}):`);
@@ -78,6 +88,7 @@ function buildDigestMessage({ schoolName, studentName, parentName, from, to, ent
   else {
     lines.push(`- ${entries} entr${entries === 1 ? 'y' : 'ies'} recorded${averageStatus ? `, overall ${averageStatus}` : ''}.`);
     if (lastLesson) lines.push(`- Latest new lesson: ${lastLesson}.`);
+    if (tajweed.length) lines.push(`- Tajweed to practise: ${tajweed.join(', ')}.`);
   }
   if (overdue > 0) lines.push(`- ${overdue} juz ${overdue === 1 ? 'is' : 'are'} due for revision at home.`);
   if (homework.length) {
@@ -228,7 +239,7 @@ module.exports = function createFamilyRouter(ctx) {
       const ids = students.map(s => s.id);
       const base = { schoolId: req.schoolId, studentId: { in: ids.length ? ids : [-1] } };
       const [recs, contact, homework] = await Promise.all([
-        prisma.quranRecord.findMany({ where: { ...base, date: { gte: from } }, orderBy: { date: 'desc' }, select: { studentId: true, type: true, status: true, surahNumber: true, ayahStart: true, ayahEnd: true, date: true }, take: 20000 }),
+        prisma.quranRecord.findMany({ where: { ...base, date: { gte: from } }, orderBy: { date: 'desc' }, select: { studentId: true, type: true, status: true, surahNumber: true, ayahStart: true, ayahEnd: true, date: true, tajweedTags: true }, take: 20000 }),
         prisma.quranRecord.groupBy({ by: ['studentId', 'juz'], where: { ...base, juz: { not: null }, type: { in: CONTACT_TYPES } }, _max: { date: true } }),
         prisma.quranHomework.findMany({ where: { schoolId: req.schoolId, classId, status: 'open', dueDate: { gte: new Date(now.getTime() - DAY) } }, orderBy: { dueDate: 'asc' }, take: 100 })
       ]);
@@ -251,7 +262,8 @@ module.exports = function createFamilyRouter(ctx) {
         const message = buildDigestMessage({
           schoolName: school?.name || 'the school', studentName: name, parentName, from, to: now,
           entries: list.length, lastLesson, averageStatus: label(scored.length ? scored.reduce((n, r) => n + STATUS_SCORE[r.status], 0) / scored.length : 0),
-          overdue: rev.overdue, homework: homework.filter(h => h.studentId == null || h.studentId === s.id)
+          overdue: rev.overdue, homework: homework.filter(h => h.studentId == null || h.studentId === s.id),
+          tajweed: topTajweed(list)
         });
         return { id: s.id, name, parentName, entries: list.length, phoneMasked: phone ? maskPhone(phone) : null, whatsappUrl: whatsappLink(phone, message), message };
       }).sort((a, b) => a.name.localeCompare(b.name));
@@ -350,4 +362,4 @@ module.exports = function createFamilyRouter(ctx) {
 
 function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
-module.exports.helpers = { readHomeworkBody, describeHomework, buildDigestMessage, whatsappLink, removeAudioFile, AUDIO_TYPES, MAX_AUDIO_BYTES, AUDIO_DIR };
+module.exports.helpers = { topTajweed, readHomeworkBody, describeHomework, buildDigestMessage, whatsappLink, removeAudioFile, AUDIO_TYPES, MAX_AUDIO_BYTES, AUDIO_DIR };

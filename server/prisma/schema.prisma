@@ -243,6 +243,8 @@ model School {
   quranStudentFees            QuranStudentFee[]
   quranFeePayments            QuranFeePayment[]
   quranSubmissions            QuranSubmission[]
+  quranDigestConfig           QuranDigestConfig?
+  quranDigestEntries          QuranDigestEntry[]
   quranTargets                QuranTarget[]
   results                     Result[]
   resultPublications          ResultPublication[]
@@ -403,6 +405,7 @@ model Student {
   quranAttendance         QuranAttendance[]
   quranStudentFee         QuranStudentFee?
   quranSubmissions        QuranSubmission[]
+  quranDigestEntries      QuranDigestEntry[]
   quranFeePayments        QuranFeePayment[]
   results                 Result[]
   user                    User?                     @relation(fields: [userId], references: [id])
@@ -931,6 +934,7 @@ model QuranRecord {
   pages     Float?
   status    String
   comments  String?
+  tajweedTags String @default("") // comma separated keys from utils/tajweedTags.js
   subjectId Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2336,4 +2340,32 @@ model QuranSubmission {
   @@index([schoolId, status, createdAt])
   @@index([studentId, createdAt])
   @@index([classId, status])
+}
+
+// Automatic weekly update to parents: when it runs, and the week it last ran.
+model QuranDigestConfig {
+  id          Int      @id @default(autoincrement())
+  schoolId    Int      @unique
+  enabled     Boolean  @default(false)
+  weekday     Int      @default(4)   // 0 Sunday ... 6 Saturday, in the school's time zone
+  hour        Int      @default(17)  // 0-23, school time
+  lastRunKey  String?                // the school-local date of the last run, e.g. 2026-12-24
+  updatedAt   DateTime @updatedAt
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+}
+
+// One weekly update for one student. The week key makes a second run for the same week a no-op.
+model QuranDigestEntry {
+  id        Int      @id @default(autoincrement())
+  schoolId  Int
+  studentId Int
+  weekKey   String
+  message   String
+  entries   Int      @default(0)
+  createdAt DateTime @default(now())
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, weekKey])
+  @@index([schoolId, weekKey])
 }

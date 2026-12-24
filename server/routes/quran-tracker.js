@@ -3,6 +3,7 @@ const router = express.Router();
 const prisma = require('../db');
 const { authenticate, authorize } = require('../middleware/auth');
 const { isStaff, requireStudentAccess } = require('../utils/access');
+const { readTags } = require('../utils/tajweedTags');
 const { logAction } = require('../utils/audit');
 const Q = require('../utils/quranData');
 const familyModule = require('./quran-family');
@@ -366,6 +367,12 @@ function readRecordBody(b, { requireType = true } = {}) {
   if (posError) return { error: posError };
   const subjectId = optInt(b, 'subjectId');
   if (Number.isNaN(subjectId)) return { error: 'Invalid subject' };
+  let tajweedTags;
+  if (b.tajweedTags !== undefined) {
+    const t = readTags(b.tajweedTags);
+    if (t.error) return { error: t.error };
+    tajweedTags = t.value;
+  }
 
   // Surah: a picked number is checked against the real ayah counts; a legacy typed name is matched if it can be.
   let surah = optText(b, 'surah', 100);
@@ -394,7 +401,7 @@ function readRecordBody(b, { requireType = true } = {}) {
     data: {
       date, type: b.type, status: b.status,
       juz, ayahStart: p.ayahStart, ayahEnd: p.ayahEnd, pages: p.pages,
-      surah, surahNumber, comments: optText(b, 'comments', 2000), subjectId
+      surah, surahNumber, comments: optText(b, 'comments', 2000), subjectId, tajweedTags
     }
   };
 }
@@ -423,7 +430,7 @@ router.post('/records', authenticate, authorize(WRITE_ROLES), async (req, res) =
         juz: d.juz ?? null, surah: d.surah ?? null, surahNumber: d.surahNumber ?? null,
         ayahStart: d.ayahStart ?? null, ayahEnd: d.ayahEnd ?? null,
         pages: d.pages ?? null, comments: d.comments ?? null,
-        subjectId: d.subjectId ?? null
+        subjectId: d.subjectId ?? null, tajweedTags: d.tajweedTags ?? ''
       }
     });
 
@@ -471,7 +478,7 @@ router.post('/records/bulk', authenticate, authorize(WRITE_ROLES), async (req, r
         date: d.date, type: d.type, status: d.status,
         juz: d.juz ?? null, surah: d.surah ?? null, surahNumber: d.surahNumber ?? null,
         ayahStart: d.ayahStart ?? null, ayahEnd: d.ayahEnd ?? null,
-        pages: d.pages ?? null, comments: d.comments ?? null,
+        tajweedTags: d.tajweedTags ?? '', pages: d.pages ?? null, comments: d.comments ?? null,
         subjectId: d.subjectId ?? null
       }))
     });
@@ -555,7 +562,7 @@ router.put('/records/:id', authenticate, authorize(WRITE_ROLES), async (req, res
       data: {
         date: d.date, type: d.type, status: d.status,
         juz: d.juz, surah: d.surah, surahNumber: d.surahNumber, ayahStart: d.ayahStart, ayahEnd: d.ayahEnd,
-        pages: d.pages, comments: d.comments, subjectId: d.subjectId
+        pages: d.pages, comments: d.comments, subjectId: d.subjectId, tajweedTags: d.tajweedTags
       }
     });
 
@@ -918,7 +925,7 @@ router.get('/sheet/:classId', authenticate, staffTracker, async (req, res) => {
       }),
       prisma.quranRecord.findMany({
         where: { ...base, teacherId: req.user.id, date: { gte: from, lt: to }, type: { in: ['sabaq', 'memorization', 'sabqi', 'manzil'] } },
-        select: { id: true, studentId: true, type: true, status: true, juz: true, surahNumber: true, ayahStart: true, ayahEnd: true, pages: true, comments: true }
+        select: { id: true, studentId: true, type: true, status: true, juz: true, surahNumber: true, ayahStart: true, ayahEnd: true, pages: true, comments: true, tajweedTags: true }
       })
     ]);
     const lastBy = new Map();
@@ -995,7 +1002,7 @@ router.post('/records/sheet', authenticate, authorize(WRITE_ROLES), async (req, 
         if (!filled) { clear.push([studentId, part]); continue; } // cleared on the sheet
         const parsed = readRecordBody({
           date: from.toISOString().slice(0, 10), type: part, status: e.status,
-          surahNumber: e.surahNumber, ayahStart: e.ayahStart, ayahEnd: e.ayahEnd, juz: e.juz, pages: e.pages, comments: e.comments
+          surahNumber: e.surahNumber, ayahStart: e.ayahStart, ayahEnd: e.ayahEnd, juz: e.juz, pages: e.pages, comments: e.comments, tajweedTags: e.tajweedTags
         });
         if (parsed.error) return res.status(400).json({ error: parsed.error });
         const d = parsed.data;
@@ -1006,7 +1013,7 @@ router.post('/records/sheet', authenticate, authorize(WRITE_ROLES), async (req, 
           date: from, type: part, status: d.status,
           juz: d.juz ?? null, surah: d.surah ?? null, surahNumber: d.surahNumber ?? null,
           ayahStart: d.ayahStart ?? null, ayahEnd: d.ayahEnd ?? null,
-          pages: d.pages ?? null, comments: d.comments ?? null, subjectId: subjectId ?? null
+          pages: d.pages ?? null, comments: d.comments ?? null, subjectId: subjectId ?? null, tajweedTags: d.tajweedTags ?? ''
         });
       }
     }
@@ -1053,6 +1060,9 @@ router.use(require('./quran-halaqah')({
 
 router.use(require('./quran-fees')({ recordsReadGuard }));
 
+router.use(require('./quran-digest')());
+router.use(require('./quran-workload')());
+
 router.use(require('./quran-submissions')({ staffTracker, canAccessClass, recordsReadGuard, denied, WRITE_ROLES }));
 
 router.use(familyModule({
@@ -1061,4 +1071,4 @@ router.use(familyModule({
 }));
 
 module.exports = router;
-module.exports.helpers = { buildRevision, revisionFromLastContact, nextPosition, buildStudentSummary, buildOverview, clearModuleCache, RECORD_TYPES, STATUSES, PERIODS, TRACKER_STAFF, FULL_ACCESS, QURAN_SUBJECT, checkPosition, optInt, optFloat, parseDate, canAccessClass, accessibleStudent };
+module.exports.helpers = { LEDGER_TYPES, CONTACT_TYPES, buildRevision, revisionFromLastContact, nextPosition, buildStudentSummary, buildOverview, clearModuleCache, RECORD_TYPES, STATUSES, PERIODS, TRACKER_STAFF, FULL_ACCESS, QURAN_SUBJECT, checkPosition, optInt, optFloat, parseDate, canAccessClass, accessibleStudent };

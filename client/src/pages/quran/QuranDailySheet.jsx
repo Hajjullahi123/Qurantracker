@@ -6,6 +6,7 @@ import { toast } from '../../utils/toast';
 import SurahPicker from '../../components/quran/SurahPicker';
 import { surahInfo, juzOf } from '../../utils/quranData';
 import { useAuth } from '../../context/AuthContext';
+import { TAGS } from '../../utils/tajweedTags';
 import { isNetworkError, saveDraft, loadDraft, clearDraft, cacheSet, cacheGet, outboxAdd, outboxList, flushOutbox } from '../../utils/offlineSheet';
 
 const STATUSES = ['Poor', 'Fair', 'Good', 'Excellent'];
@@ -15,13 +16,14 @@ const PARTS = [
   { key: 'sabqi', label: 'Sabqi', hint: 'Recent revision' },
   { key: 'manzil', label: 'Manzil', hint: 'Old revision' }
 ];
-const emptyPart = () => ({ surahNumber: '', ayahStart: '', ayahEnd: '', juz: '', pages: '', status: 'Good' });
+const emptyPart = () => ({ surahNumber: '', ayahStart: '', ayahEnd: '', juz: '', pages: '', status: 'Good', tags: [] });
 const isFilled = p => !!(p && (p.surahNumber || p.juz || p.pages));
 const today = () => new Date().toISOString().slice(0, 10);
 
 const fromRecord = r => r ? ({
   surahNumber: r.surahNumber || '', ayahStart: r.ayahStart || '', ayahEnd: r.ayahEnd || '',
-  juz: r.juz || '', pages: r.pages || '', status: r.status || 'Good', existing: true
+  juz: r.juz || '', pages: r.pages || '', status: r.status || 'Good', existing: true,
+  tags: r.tajweedTags ? String(r.tajweedTags).split(',').filter(Boolean) : []
 }) : emptyPart();
 
 function Segmented({ value, onChange, disabled }) {
@@ -33,6 +35,30 @@ function Segmented({ value, onChange, disabled }) {
           {s}
         </button>
       ))}
+    </div>
+  );
+}
+
+// A small drawer of tajweed notes for one entry; closed by default so the sheet stays short.
+function TagPicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const on = new Set(value || []);
+  const toggle = k => onChange(TAGS.map(t => t.key).filter(x => (x === k ? !on.has(k) : on.has(x))));
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="text-[11px] font-bold text-lapis-700 underline-offset-2 hover:underline">
+        {open ? 'Hide tajweed notes' : on.size ? `Tajweed notes (${on.size})` : 'Add tajweed notes'}
+      </button>
+      {open && (
+        <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label="Tajweed notes">
+          {TAGS.map(t => (
+            <button key={t.key} type="button" aria-pressed={on.has(t.key)} onClick={() => toggle(t.key)}
+              className={`px-2 py-1 rounded-full text-[10px] font-bold border transition ${on.has(t.key) ? 'bg-gold-500 text-white border-gold-500' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}`}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -153,7 +179,7 @@ const QuranDailySheet = () => {
           const v = r[p.key];
           if (isFilled(v) || v.existing) {
             row[p.key] = isFilled(v)
-              ? { surahNumber: v.surahNumber || '', ayahStart: v.ayahStart || '', ayahEnd: v.ayahEnd || '', juz: p.key === 'manzil' ? (v.juz || '') : '', pages: v.pages || '', status: v.status }
+              ? { surahNumber: v.surahNumber || '', ayahStart: v.ayahStart || '', ayahEnd: v.ayahEnd || '', juz: p.key === 'manzil' ? (v.juz || '') : '', pages: v.pages || '', status: v.status, tajweedTags: v.tags || [] }
               : { status: v.status };
           }
         }
@@ -279,6 +305,7 @@ const QuranDailySheet = () => {
                           <SurahPicker compact value={v} onChange={next => patch(s.id, p.key, next)} />
                         )}
                         {isFilled(v) && <Segmented value={v.status} onChange={st => patch(s.id, p.key, { status: st })} />}
+                        {isFilled(v) && <TagPicker value={v.tags} onChange={tags => patch(s.id, p.key, { tags })} />}
                       </div>
                     );
                   })}

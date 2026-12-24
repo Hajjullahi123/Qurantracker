@@ -596,6 +596,9 @@ const startServer = (portToTry, retryCount = 0) => {
       }
     }, 2000);
 
+    // Weekly parent update for schools that switched it on (checks every 15 minutes).
+    try { require('./services/quranDigest').start(); } catch (e) { console.warn('[QuranDigest] not started:', e.message); }
+
     // KEEP-ALIVE: Prevent Render free-tier from sleeping (15min idle threshold)
     // Self-ping every 13 minutes to maintain warm state
     if (process.env.RENDER_EXTERNAL_URL || process.env.NODE_ENV === 'production') {

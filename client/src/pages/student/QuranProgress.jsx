@@ -11,6 +11,7 @@ import QuranInsights from '../../components/quran/QuranInsights';
 import RecitationPlayer from '../../components/quran/RecitationPlayer';
 import SurahName from '../../components/quran/SurahName';
 import { hijriDate } from '../../utils/hijri';
+import TajweedChips from '../../components/quran/TajweedChips';
 
 const QuranProgress = () => {
   const { user } = useAuth();
@@ -318,6 +319,7 @@ const QuranProgress = () => {
                          </div>
                        </div>
                        {record.audioUrl && <RecitationPlayer url={record.audioUrl} />}
+                       <TajweedChips csv={record.tajweedTags} />
                        {record.comments && (
                         <div className="bg-white/50 p-4 rounded-2xl border border-dashed border-slate-200">
                           <p className="text-sm text-slate-600 leading-relaxed"><span className="font-black text-emerald-700 uppercase text-[9px] mr-2">Teacher Note:</span>{record.comments}</p>

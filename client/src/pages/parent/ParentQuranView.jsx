@@ -12,6 +12,7 @@ import QuranInsights from '../../components/quran/QuranInsights';
 import RecitationPlayer from '../../components/quran/RecitationPlayer';
 import SurahName from '../../components/quran/SurahName';
 import { hijriDate } from '../../utils/hijri';
+import TajweedChips from '../../components/quran/TajweedChips';
 
 const ParentQuranView = () => {
   const { user } = useAuth();
@@ -320,6 +321,7 @@ const ParentQuranView = () => {
                         </div>
                       </div>
                       {record.audioUrl && <RecitationPlayer url={record.audioUrl} />}
+                      <TajweedChips csv={record.tajweedTags} />
                       {record.comments && (
                         <div className="bg-primary/5 p-4 rounded-xl border border-primary/10">
                           <p className="text-sm text-gray-600 leading-relaxed"><span className="font-black text-primary uppercase text-[10px] mr-2">Note:</span>{record.comments}</p>
