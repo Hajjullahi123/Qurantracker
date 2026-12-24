@@ -236,6 +236,7 @@ model School {
   quranRecords                QuranRecord[]
   quranAssessments            QuranAssessment[]
   quranCertificates           QuranCertificate[]
+  quranIjazahs                QuranIjazah[]
   quranHomework               QuranHomework[]
   quranAttendance             QuranAttendance[]
   quranHalaqahs               QuranHalaqah[]
@@ -320,6 +321,7 @@ model User {
   quranRecords       QuranRecord[]        @relation("QuranTeacher")
   quranAssessmentsGiven QuranAssessment[]     @relation("QuranAssessor")
   quranCertificatesIssued QuranCertificate[]  @relation("QuranCertIssuer")
+  quranIjazahsIssued      QuranIjazah[]       @relation("QuranIjazahIssuer")
   quranHomeworkSet     QuranHomework[]      @relation("QuranHomeworkTeacher")
   quranAttendanceMarked QuranAttendance[]    @relation("QuranAttendanceMarker")
   quranFeesRecorded     QuranFeePayment[]    @relation("QuranFeeRecorder")
@@ -401,6 +403,7 @@ model Student {
   quranRecords            QuranRecord[]
   quranAssessments        QuranAssessment[]
   quranCertificates       QuranCertificate[]
+  quranIjazahs            QuranIjazah[]
   quranHomework           QuranHomework[]
   quranAttendance         QuranAttendance[]
   quranStudentFee         QuranStudentFee?
@@ -1003,6 +1006,34 @@ model QuranCertificate {
   school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   student     Student  @relation(fields: [studentId], references: [id])
   issuedBy    User     @relation("QuranCertIssuer", fields: [issuedById], references: [id])
+
+  @@unique([schoolId, serial])
+  @@index([schoolId, studentId])
+}
+
+// Ijazah: a licence to recite or teach a riwayah, with the chain of narrators (sanad) written by the granting sheikh.
+// `sanad` is a JSON array of names, starting with the grantor. A withdrawn ijazah is kept, marked as withdrawn.
+model QuranIjazah {
+  id              Int       @id @default(autoincrement())
+  schoolId        Int
+  studentId       Int
+  issuedById      Int
+  riwayah         String    // hafs | shuabah | warsh | qalun | duri | susi | ibn_dhakwan | hisham | khalaf | other
+  riwayahOther    String?
+  scope           String    // full | part
+  scopeDetail     String?
+  grantor         String
+  sanad           String
+  grantedAt       DateTime
+  note            String?
+  serial          String
+  status          String    @default("issued") // issued | withdrawn
+  withdrawnAt     DateTime?
+  withdrawnReason String?
+  issuedAt        DateTime  @default(now())
+  school          School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student         Student   @relation(fields: [studentId], references: [id])
+  issuedBy        User      @relation("QuranIjazahIssuer", fields: [issuedById], references: [id])
 
   @@unique([schoolId, serial])
   @@index([schoolId, studentId])

@@ -141,6 +141,8 @@ const QuranWeekly = lazyRetry(() => import('./pages/quran/QuranWeekly'));
 const QuranAssessments = lazyRetry(() => import('./pages/quran/QuranAssessments'));
 const QuranReportCard = lazyRetry(() => import('./pages/quran/QuranReportCard'));
 const QuranCertificate = lazyRetry(() => import('./pages/quran/QuranCertificate'));
+const QuranIjazah = lazyRetry(() => import('./pages/quran/QuranIjazah'));
+const QuranIjazahPrint = lazyRetry(() => import('./pages/quran/QuranIjazahPrint'));
 const QuranHomework = lazyRetry(() => import('./pages/quran/QuranHomework'));
 const QuranDigest = lazyRetry(() => import('./pages/quran/QuranDigest'));
 const QuranProgress = lazyRetry(() => import('./pages/student/QuranProgress'));
@@ -514,6 +516,16 @@ function App() {
               <Route path="quran-report" element={
                 <ProtectedRoute roles={['admin', 'sub_admin', 'teacher', 'principal']}>
                   <QuranReportCard />
+                </ProtectedRoute>
+              } />
+              <Route path="quran-ijazah" element={
+                <ProtectedRoute roles={['admin', 'sub_admin', 'teacher', 'principal', 'student', 'parent']}>
+                  <QuranIjazah />
+                </ProtectedRoute>
+              } />
+              <Route path="quran-ijazah/:id" element={
+                <ProtectedRoute roles={['admin', 'sub_admin', 'teacher', 'principal', 'student', 'parent']}>
+                  <QuranIjazahPrint />
                 </ProtectedRoute>
               } />
               <Route path="quran-certificate/:id" element={
