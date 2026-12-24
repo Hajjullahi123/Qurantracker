@@ -10,9 +10,11 @@ import { useSchoolSettings } from '../../hooks/useSchoolSettings';
 import { API_BASE_URL } from '../../config';
 import { isQuranOnlyUser, quranOnlyPathAllowed, quranHomeFor } from '../../utils/quranOnly';
 import NotificationBell from '../NotificationBell';
+import LanguageToggle from '../LanguageToggle';
 import CommandPalette from '../CommandPalette';
 import Mark from './Mark';
 import { navFor, ROLE_LABEL } from './navConfig';
+import { t } from '../../i18n';
 
 const ICONS = {
   home: FiHome, book: FiBookOpen, sheet: FiClipboard, attend: FiUserCheck, pen: FiEdit3, check: FiCheckSquare, file: FiFileText, mail: FiMail,
@@ -104,33 +106,34 @@ const AppShell = () => {
 
       {isImpersonating && (
         <div className="print:hidden bg-gold-400 text-lapis-900 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-          <span>Viewing as {user?.firstName} {user?.lastName}</span>
-          <button onClick={() => returnToAdmin()} className="bg-lapis-800 text-white px-3 py-1 text-xs font-bold uppercase tracking-wider hover:bg-lapis-900">Return to owner</button>
+          <span>{t("Viewing as")}{" "}{user?.firstName} {user?.lastName}</span>
+          <button onClick={() => returnToAdmin()} className="bg-lapis-800 text-white px-3 py-1 text-xs font-bold uppercase tracking-wider hover:bg-lapis-900">{t("Return to owner")}</button>
         </div>
       )}
       {isDemo && (
-        <div className="print:hidden bg-gold-100 text-gold-800 px-4 py-1.5 text-xs font-semibold text-center">Demonstration school: you can look around, but changes are switched off.</div>
+        <div className="print:hidden bg-gold-100 text-gold-800 px-4 py-1.5 text-xs font-semibold text-center">{t("Demonstration school: you can look around, but changes are switched off.")}</div>
       )}
 
       <header className="print:hidden sticky top-0 z-40 shadow-[0_1px_0_rgba(201,162,74,.5)]">
         <div className="bg-lapis-800">
           <div className="max-w-6xl mx-auto h-14 px-4 sm:px-6 flex items-center gap-3">
-            <NavLink to={quranHomeFor(user) === '/dashboard/profile' && user?.role === 'superadmin' ? '/dashboard/superadmin' : quranHomeFor(user)} className="flex items-center gap-3 min-w-0" aria-label="Home">
+            <NavLink to={quranHomeFor(user) === '/dashboard/profile' && user?.role === 'superadmin' ? '/dashboard/superadmin' : quranHomeFor(user)} className="flex items-center gap-3 min-w-0" aria-label={t("Home")}>
               {logoUrl
                 ? <img src={logoUrl} alt="" className="h-8 w-8 object-contain bg-white p-0.5 shrink-0" />
                 : <Mark size={32} />}
               <span className="min-w-0 leading-tight text-left">
                 <span className="block font-heading text-[17px] text-white truncate">{title}</span>
-                <span className="block text-[9.5px] font-bold tracking-[.22em] text-gold-400 uppercase">Hirzul Amani</span>
+                <span className="block text-[9.5px] font-bold tracking-[.22em] text-gold-400 uppercase">{t("Hirzul Amani")}</span>
               </span>
             </NavLink>
 
             <div className="ml-auto flex items-center gap-1.5">
               {staff && (
-                <button onClick={() => setPaletteOpen(true)} className="hidden md:flex items-center gap-2 h-9 px-3 text-lapis-200 hover:text-white border border-lapis-600 text-xs" aria-label="Quick search">
-                  <FiSearch className="w-4 h-4" /> Jump to… <kbd className="text-[10px] text-lapis-300 border border-lapis-600 px-1">Ctrl K</kbd>
+                <button onClick={() => setPaletteOpen(true)} className="hidden md:flex items-center gap-2 h-9 px-3 text-lapis-200 hover:text-white border border-lapis-600 text-xs" aria-label={t("Quick search")}>
+                  <FiSearch className="w-4 h-4" />{" "}{t("Jump to…")}{" "}<kbd className="text-[10px] text-lapis-300 border border-lapis-600 px-1">{t("Ctrl K")}</kbd>
                 </button>
               )}
+              <LanguageToggle className="!bg-transparent !text-lapis-100 !border-lapis-600 hover:!border-lapis-400" />
               {staff && <div className="text-lapis-100 [&_button]:text-lapis-100"><NotificationBell /></div>}
 
               <div className="relative" ref={menuRef}>
@@ -143,12 +146,12 @@ const AppShell = () => {
                   <div role="menu" className="absolute right-0 mt-1 w-64 bg-white text-ink border border-lapis-200 shadow-lg">
                     <div className="px-4 py-3 border-b border-lapis-100 text-left">
                       <p className="font-heading text-base text-lapis-800 leading-tight max-w-none text-left truncate">{user?.firstName} {user?.lastName}</p>
-                      <p className="text-xs text-slate-500 max-w-none text-left">{ROLE_LABEL[user?.role] || user?.role} · @{user?.username}</p>
+                      <p className="text-xs text-slate-500 max-w-none text-left">{t(ROLE_LABEL[user?.role] || user?.role)} · @{user?.username}</p>
                     </div>
-                    {hasProfile && <button role="menuitem" onClick={() => navigate(profilePath)} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-lapis-50 text-left"><FiUser className="w-4 h-4 text-lapis-500" /> My profile</button>}
-                    <button role="menuitem" onClick={() => navigate('/dashboard/change-password')} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-lapis-50 text-left"><FiKey className="w-4 h-4 text-lapis-500" /> Change password</button>
-                    {!isInstalled && <button role="menuitem" onClick={installApp} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-lapis-50 text-left"><FiDownload className="w-4 h-4 text-lapis-500" /> Install the app</button>}
-                    <button role="menuitem" onClick={signOut} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gold-50 text-left border-t border-lapis-100 font-semibold text-lapis-800"><FiLogOut className="w-4 h-4" /> Sign out</button>
+                    {hasProfile && <button role="menuitem" onClick={() => navigate(profilePath)} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-lapis-50 text-left"><FiUser className="w-4 h-4 text-lapis-500" />{" "}{t("My profile")}</button>}
+                    <button role="menuitem" onClick={() => navigate('/dashboard/change-password')} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-lapis-50 text-left"><FiKey className="w-4 h-4 text-lapis-500" />{" "}{t("Change password")}</button>
+                    {!isInstalled && <button role="menuitem" onClick={installApp} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-lapis-50 text-left"><FiDownload className="w-4 h-4 text-lapis-500" />{" "}{t("Install the app")}</button>}
+                    <button role="menuitem" onClick={signOut} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gold-50 text-left border-t border-lapis-100 font-semibold text-lapis-800"><FiLogOut className="w-4 h-4" />{" "}{t("Sign out")}</button>
                   </div>
                 )}
               </div>
@@ -157,25 +160,25 @@ const AppShell = () => {
         </div>
 
         {nav.primary.length > 1 && (
-          <nav aria-label="Sections" className="hidden md:block bg-lapis-700">
+          <nav aria-label={t("Sections")} className="hidden md:block bg-lapis-700">
             <div className="max-w-6xl mx-auto px-3 sm:px-5 flex items-stretch">
               <div className="flex items-stretch overflow-x-auto flex-1 min-w-0">
               {nav.primary.map(i => (
-                <NavLink key={i.to} to={i.to} end={i.label === 'Home'} className={tabClass}><Icon name={i.icon} className="w-4 h-4" />{i.label}</NavLink>
+                <NavLink key={i.to} to={i.to} end={i.label === 'Home'} className={tabClass}><Icon name={i.icon} className="w-4 h-4" />{t(i.label)}</NavLink>
               ))}
               </div>
               {nav.manage.length > 0 && (
                 <div className="relative shrink-0 border-l border-lapis-600" ref={manageRef}>
                   <button onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenuPos({ top: r.bottom, right: Math.max(8, window.innerWidth - r.right) }); setManageOpen(o => !o); }} aria-haspopup="menu" aria-expanded={manageOpen}
                     className={`flex items-center gap-2 h-11 px-3.5 text-[13px] font-semibold ${nav.manage.some(m => location.pathname.startsWith(m.to)) ? 'text-white' : 'text-lapis-200 hover:text-white'}`}>
-                    <FiSettings className="w-4 h-4" /> {nav.manageLabel || 'Manage'} <FiChevronDown className="w-3.5 h-3.5" />
+                    <FiSettings className="w-4 h-4" /> {nav.manageLabel || t("Manage")} <FiChevronDown className="w-3.5 h-3.5" />
                   </button>
                   {manageOpen && (
                     <div role="menu" style={{ position: 'fixed', top: menuPos.top, right: menuPos.right }} className="w-60 max-h-[70vh] overflow-y-auto bg-white border border-lapis-200 shadow-lg z-50">
                       {nav.manage.map(m => (
                         <NavLink key={m.to} to={m.to} role="menuitem" onClick={() => setManageOpen(false)}
                           className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 text-sm ${isActive ? 'bg-lapis-50 text-lapis-800 font-bold' : 'text-ink hover:bg-lapis-50'}`}>
-                          <Icon name={m.icon} className="w-4 h-4 text-lapis-500" />{m.label}
+                          <Icon name={m.icon} className="w-4 h-4 text-lapis-500" />{t(m.label)}
                         </NavLink>
                       ))}
                     </div>
@@ -192,37 +195,37 @@ const AppShell = () => {
       </main>
 
       <footer className="print:hidden hidden md:block border-t border-lapis-100 py-4 text-center text-xs text-slate-500">
-        <span className="inline-flex items-center gap-2"><Mark size={14} tile={false} className="opacity-70" /> Hirzul Amani</span>
+        <span className="inline-flex items-center gap-2"><Mark size={14} tile={false} className="opacity-70" />{" "}{t("Hirzul Amani")}</span>
       </footer>
 
       {/* Phones: the bar at the bottom */}
-      <nav aria-label="Sections" className="print:hidden md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-white border-t border-lapis-200 flex pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(22,48,90,.08)]">
+      <nav aria-label={t("Sections")} className="print:hidden md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-white border-t border-lapis-200 flex pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(22,48,90,.08)]">
         {bottom.map(i => (
-          <NavLink key={i.to} to={i.to} end={i.label === 'Home'} className={bottomClass}><Icon name={i.icon} className="w-5 h-5" />{i.label}</NavLink>
+          <NavLink key={i.to} to={i.to} end={i.label === 'Home'} className={bottomClass}><Icon name={i.icon} className="w-5 h-5" />{t(i.label)}</NavLink>
         ))}
         {hasProfile && !needMore && (
-          <NavLink to={profilePath} className={bottomClass}><FiUser className="w-5 h-5" />Profile</NavLink>
+          <NavLink to={profilePath} className={bottomClass}><FiUser className="w-5 h-5" />{t("Profile")}</NavLink>
         )}
         {needMore && (
-          <button onClick={() => setMoreOpen(true)} className="flex flex-col items-center justify-center gap-0.5 flex-1 text-[10.5px] font-semibold text-slate-500"><FiMoreHorizontal className="w-5 h-5" />More</button>
+          <button onClick={() => setMoreOpen(true)} className="flex flex-col items-center justify-center gap-0.5 flex-1 text-[10.5px] font-semibold text-slate-500"><FiMoreHorizontal className="w-5 h-5" />{t("More")}</button>
         )}
       </nav>
 
       {moreOpen && (
-        <div className="print:hidden md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="More sections">
-          <button className="absolute inset-0 bg-lapis-900/50" onClick={() => setMoreOpen(false)} aria-label="Close" />
+        <div className="print:hidden md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t("More sections")}>
+          <button className="absolute inset-0 bg-lapis-900/50" onClick={() => setMoreOpen(false)} aria-label={t("Close")} />
           <div className="absolute bottom-0 inset-x-0 bg-white max-h-[80vh] overflow-y-auto border-t-4 border-gold-400">
             <div className="flex items-center justify-between px-4 py-3 border-b border-lapis-100">
-              <span className="font-heading text-lg text-lapis-800">All sections</span>
-              <button onClick={() => setMoreOpen(false)} className="p-2 text-slate-500" aria-label="Close"><FiX className="w-5 h-5" /></button>
+              <span className="font-heading text-lg text-lapis-800">{t("All sections")}</span>
+              <button onClick={() => setMoreOpen(false)} className="p-2 text-slate-500" aria-label={t("Close")}><FiX className="w-5 h-5" /></button>
             </div>
             {rest.map(i => (
               <NavLink key={i.to} to={i.to} className={({ isActive }) => `flex items-center gap-3 px-5 py-3.5 text-[15px] border-b border-lapis-50 ${isActive ? 'bg-lapis-50 text-lapis-800 font-bold' : 'text-ink'}`}>
-                <Icon name={i.icon} className="w-5 h-5 text-lapis-500" />{i.label}
+                <Icon name={i.icon} className="w-5 h-5 text-lapis-500" />{t(i.label)}
               </NavLink>
             ))}
-            {hasProfile && <NavLink to={profilePath} className="flex items-center gap-3 px-5 py-3.5 text-[15px] border-b border-lapis-50"><FiUser className="w-5 h-5 text-lapis-500" />My profile</NavLink>}
-            <button onClick={signOut} className="w-full flex items-center gap-3 px-5 py-4 text-[15px] font-semibold text-lapis-800 text-left"><FiLogOut className="w-5 h-5" />Sign out</button>
+            {hasProfile && <NavLink to={profilePath} className="flex items-center gap-3 px-5 py-3.5 text-[15px] border-b border-lapis-50"><FiUser className="w-5 h-5 text-lapis-500" />{t("My profile")}</NavLink>}
+            <button onClick={signOut} className="w-full flex items-center gap-3 px-5 py-4 text-[15px] font-semibold text-lapis-800 text-left"><FiLogOut className="w-5 h-5" />{t("Sign out")}</button>
           </div>
         </div>
       )}

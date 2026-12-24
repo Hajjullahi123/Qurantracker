@@ -8,6 +8,7 @@ import { surahInfo, juzOf } from '../../utils/quranData';
 import { useAuth } from '../../context/AuthContext';
 import { TAGS } from '../../utils/tajweedTags';
 import { isNetworkError, saveDraft, loadDraft, clearDraft, cacheSet, cacheGet, outboxAdd, outboxList, flushOutbox } from '../../utils/offlineSheet';
+import { t as tr } from '../../i18n';
 
 const STATUSES = ['Poor', 'Fair', 'Good', 'Excellent'];
 const STATUS_ON = { Poor: 'bg-rose-600 text-white', Fair: 'bg-amber-500 text-white', Good: 'bg-blue-600 text-white', Excellent: 'bg-emerald-600 text-white' };
@@ -28,11 +29,11 @@ const fromRecord = r => r ? ({
 
 function Segmented({ value, onChange, disabled }) {
   return (
-    <div className="flex gap-1" role="group" aria-label="Performance">
+    <div className="flex gap-1" role="group" aria-label={tr("Performance")}>
       {STATUSES.map(s => (
         <button key={s} type="button" disabled={disabled} onClick={() => onChange(s)}
           className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition ${value === s ? `${STATUS_ON[s]} border-transparent` : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'}`}>
-          {s}
+          {tr(s)}
         </button>
       ))}
     </div>
@@ -47,14 +48,14 @@ function TagPicker({ value, onChange }) {
   return (
     <div>
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="text-[11px] font-bold text-lapis-700 underline-offset-2 hover:underline">
-        {open ? 'Hide tajweed notes' : on.size ? `Tajweed notes (${on.size})` : 'Add tajweed notes'}
+        {open ? tr("Hide tajweed notes") : on.size ? `Tajweed notes (${on.size})` : tr("Add tajweed notes")}
       </button>
       {open && (
-        <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label="Tajweed notes">
+        <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label={tr("Tajweed notes")}>
           {TAGS.map(t => (
             <button key={t.key} type="button" aria-pressed={on.has(t.key)} onClick={() => toggle(t.key)}
               className={`px-2 py-1 rounded-full text-[10px] font-bold border transition ${on.has(t.key) ? 'bg-gold-500 text-white border-gold-500' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}`}>
-              {t.label}
+              {tr(t.label)}
             </button>
           ))}
         </div>
@@ -216,50 +217,50 @@ const QuranDailySheet = () => {
     <div className="space-y-5 pb-40 md:pb-24">
       {(offline || pending > 0 || restored) && (
         <div role="status" className="bg-gold-50 border-l-4 border-gold-400 px-4 py-3 text-sm text-slate-700 space-y-1">
-          {offline && <p className="m-0 max-w-none text-left font-semibold">You are offline. You can keep filling the sheet; it is kept on this device.</p>}
-          {restored && <p className="m-0 max-w-none text-left">Entries you typed earlier were restored. Save the sheet to send them.</p>}
+          {offline && <p className="m-0 max-w-none text-left font-semibold">{tr("You are offline. You can keep filling the sheet; it is kept on this device.")}</p>}
+          {restored && <p className="m-0 max-w-none text-left">{tr("Entries you typed earlier were restored. Save the sheet to send them.")}</p>}
           {pending > 0 && (
             <p className="m-0 max-w-none text-left">
-              {pending} sheet{pending === 1 ? '' : 's'} saved on this device, waiting to be sent.{' '}
-              <button type="button" onClick={() => sendWaiting(false)} className="font-bold underline text-lapis-700">Send now</button>
+              {pending === 1 ? tr('1 sheet saved on this device, waiting to be sent.') : tr('{n} sheets saved on this device, waiting to be sent.', { n: pending })}{' '}
+              <button type="button" onClick={() => sendWaiting(false)} className="font-bold underline text-lapis-700">{tr("Send now")}</button>
             </p>
           )}
         </div>
       )}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 text-left mb-0">Daily Hifz Sheet</h1>
-          <p className="text-sm text-slate-500 max-w-none text-left">Record Sabaq, Sabqi and Manzil for the whole class in one go.</p>
+          <h1 className="text-2xl font-black text-slate-900 text-left mb-0">{tr("Daily Hifz Sheet")}</h1>
+          <p className="text-sm text-slate-500 max-w-none text-left">{tr("Record Sabaq, Sabqi and Manzil for the whole class in one go.")}</p>
         </div>
-        <Link to="/dashboard/quran-tracker" className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:border-slate-300">Open Tracker</Link>
+        <Link to="/dashboard/quran-tracker" className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:border-slate-300">{tr("Open Tracker")}</Link>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-wrap items-end gap-4">
         <label className="block">
-          <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Class</span>
+          <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{tr("Class")}</span>
           <select value={classId} onChange={e => setClassId(e.target.value)} className="border border-slate-200 rounded-xl px-3 py-2 bg-white min-w-[10rem]">
             {(classesQ.data || []).map(c => <option key={c.id} value={c.id}>{`${c.name} ${c.arm || ''}`.trim()}</option>)}
           </select>
         </label>
         <label className="block">
-          <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Date</span>
+          <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{tr("Date")}</span>
           <input type="date" value={date} max={today()} onChange={e => e.target.value && setDate(e.target.value)} className="border border-slate-200 rounded-xl px-3 py-2 bg-white" />
         </label>
         <div className="text-sm text-slate-500 ml-auto text-right">
-          <span className="font-black text-slate-900">{counts.entries}</span> {counts.entries === 1 ? 'entry' : 'entries'}
-          {counts.absent > 0 && <> · <span className="font-black text-slate-900">{counts.absent}</span> absent</>}
+          <span className="font-black text-slate-900">{counts.entries}</span> {counts.entries === 1 ? tr("entry") : tr("entries")}
+          {counts.absent > 0 && <> · <span className="font-black text-slate-900">{counts.absent}</span>{" "}{tr("absent")}</>}
         </div>
       </div>
 
-      {classesQ.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">Your classes could not be loaded. The Qur'an module may not be enabled for this school.</div>}
+      {classesQ.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">{tr("Your classes could not be loaded. The Qur'an module may not be enabled for this school.")}</div>}
       {classesQ.data && classesQ.data.length === 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">
-          <p className="max-w-none text-center">No classes are linked to you in the Qur'an tracker yet. A class teacher, or a teacher assigned to a Qur'an subject in a class, will see that class here.</p>
+          <p className="max-w-none text-center">{tr("No classes are linked to you in the Qur'an tracker yet. A class teacher, or a teacher assigned to a Qur'an subject in a class, will see that class here.")}</p>
         </div>
       )}
       {sheetQ.isLoading && classId && <div className="h-40 rounded-2xl bg-slate-100 animate-pulse" />}
-      {sheetQ.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">The sheet could not be loaded. <button onClick={() => sheetQ.refetch()} className="font-bold underline">Try again</button></div>}
-      {sheetQ.data && students.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500"><p className="max-w-none text-center">This class has no active students.</p></div>}
+      {sheetQ.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">{tr("The sheet could not be loaded.")}{" "}<button onClick={() => sheetQ.refetch()} className="font-bold underline">{tr("Try again")}</button></div>}
+      {sheetQ.data && students.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500"><p className="max-w-none text-center">{tr("This class has no active students.")}</p></div>}
 
       <div className="space-y-3">
         {students.map((s, idx) => {
@@ -273,18 +274,17 @@ const QuranDailySheet = () => {
                 <div className="min-w-0">
                   <div className="font-black text-slate-900 text-left">{idx + 1}. {s.name}</div>
                   <div className="text-xs text-slate-500 text-left">
-                    {last ? <>Last: {last.en} {s.last.ayahStart ? `${s.last.ayahStart}–${s.last.ayahEnd || s.last.ayahStart}` : ''}</> : 'No lesson recorded yet'}
-                    {rev?.overdue > 0 && <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">{rev.overdue} juz due for revision{rev.worst[0] ? ` (Juz ${rev.worst[0].juz}, ${rev.worst[0].daysSince}d)` : ''}</span>}
+                    {last ? <>{tr("Last:")}{" "}{last.en} {s.last.ayahStart ? `${s.last.ayahStart}–${s.last.ayahEnd || s.last.ayahStart}` : ''}</> : tr("No lesson recorded yet")}
+                    {rev?.overdue > 0 && <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">{rev.overdue}{" "}{tr("juz due for revision")}{rev.worst[0] ? ` (Juz ${rev.worst[0].juz}, ${rev.worst[0].daysSince}d)` : ''}</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {sug && !r.absent && (
-                    <button type="button" onClick={() => continueFrom(s.id, s.suggestion)} className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100">
-                      Continue: {sug.en} {s.suggestion.ayahStart}
+                    <button type="button" onClick={() => continueFrom(s.id, s.suggestion)} className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100">{tr("Continue:")}{" "}{sug.en} {s.suggestion.ayahStart}
                     </button>
                   )}
                   <button type="button" onClick={() => toggleAbsent(s.id)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border ${r.absent ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-500 border-slate-200'}`}>
-                    {r.absent ? 'Absent' : 'Mark absent'}
+                    {r.absent ? tr("Absent") : tr("Mark absent")}
                   </button>
                 </div>
               </div>
@@ -295,11 +295,11 @@ const QuranDailySheet = () => {
                     const v = r[p.key];
                     return (
                       <div key={p.key} className="rounded-xl bg-slate-50 p-3 space-y-2">
-                        <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left">{p.label} <span className="font-medium normal-case tracking-normal text-slate-400">· {p.hint}</span></div>
+                        <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left">{tr(p.label)} <span className="font-medium normal-case tracking-normal text-slate-400">· {tr(p.hint)}</span></div>
                         {p.key === 'manzil' ? (
                           <div className="flex gap-2">
-                            <input type="number" min="1" max="30" placeholder="Juz" value={v.juz} onChange={e => patch(s.id, p.key, { juz: e.target.value })} className="w-full border-0 rounded-xl px-2 py-2 text-sm bg-white shadow-sm" aria-label="Juz" />
-                            <input type="number" min="0" step="0.25" placeholder="Pages" value={v.pages} onChange={e => patch(s.id, p.key, { pages: e.target.value })} className="w-full border-0 rounded-xl px-2 py-2 text-sm bg-white shadow-sm" aria-label="Pages" />
+                            <input type="number" min="1" max="30" placeholder={tr("Juz")} value={v.juz} onChange={e => patch(s.id, p.key, { juz: e.target.value })} className="w-full border-0 rounded-xl px-2 py-2 text-sm bg-white shadow-sm" aria-label={tr("Juz")} />
+                            <input type="number" min="0" step="0.25" placeholder={tr("Pages")} value={v.pages} onChange={e => patch(s.id, p.key, { pages: e.target.value })} className="w-full border-0 rounded-xl px-2 py-2 text-sm bg-white shadow-sm" aria-label={tr("Pages")} />
                           </div>
                         ) : (
                           <SurahPicker compact value={v} onChange={next => patch(s.id, p.key, next)} />
@@ -318,9 +318,9 @@ const QuranDailySheet = () => {
 
       {students.length > 0 && (
         <div className="fixed bottom-16 md:bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-500">{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
+          <span className="text-sm text-slate-500">{dirty ? tr("Unsaved changes") : tr("All changes saved")}</span>
           <button onClick={save} disabled={saving || !dirty} className="px-6 py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-40 transition">
-            {saving ? 'Saving…' : 'Save sheet'}
+            {saving ? tr("Saving…") : tr("Save sheet")}
           </button>
         </div>
       )}

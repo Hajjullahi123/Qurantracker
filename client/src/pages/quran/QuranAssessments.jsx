@@ -6,6 +6,7 @@ import { toast } from '../../utils/toast';
 import { SURAHS } from '../../utils/quranData';
 import { KIND_LABEL } from '../../components/quran/QuranAchievements';
 import { formatDateVerbose } from '../../utils/formatters';
+import { t as tr } from '../../i18n';
 
 const RUBRIC = [['makharij', 'Makharij (articulation)'], ['madd', 'Madd (prolongation)'], ['ghunnah', 'Ghunnah (nasalisation)'], ['waqf', 'Waqf and ibtida (stops)'], ['fluency', 'Fluency']];
 const CERT_KINDS = [['juz', 'Juz completed'], ['surah', 'Surah memorised'], ['khatm', "Full Qur'an (Khatm)"], ['excellence', 'Excellence award']];
@@ -19,7 +20,7 @@ const Modal = ({ title, onClose, children }) => (
     <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-black text-slate-900 text-left mb-0">{title}</h2>
-        <button onClick={onClose} className="text-slate-400 hover:text-slate-700 text-xl leading-none" aria-label="Close">×</button>
+        <button onClick={onClose} className="text-slate-400 hover:text-slate-700 text-xl leading-none" aria-label={tr("Close")}>×</button>
       </div>
       {children}
     </div>
@@ -82,10 +83,10 @@ const QuranAssessments = () => {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 text-left mb-0">Assessments and Certificates</h1>
-          <p className="text-sm text-slate-500 max-w-none text-left">Record juz exams, surah tests, tajweed scoring and term exams, then issue certificates.</p>
+          <h1 className="text-2xl font-black text-slate-900 text-left mb-0">{tr("Assessments and Certificates")}</h1>
+          <p className="text-sm text-slate-500 max-w-none text-left">{tr("Record juz exams, surah tests, tajweed scoring and term exams, then issue certificates.")}</p>
         </div>
-        <Link to={`/dashboard/quran-report${classId ? `?classId=${classId}` : ''}`} className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:border-slate-300">Report cards</Link>
+        <Link to={`/dashboard/quran-report${classId ? `?classId=${classId}` : ''}`} className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:border-slate-300">{tr("Report cards")}</Link>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
@@ -97,8 +98,8 @@ const QuranAssessments = () => {
       </div>
 
       {listQ.isLoading && classId && <div className="h-40 rounded-2xl bg-slate-100 animate-pulse" />}
-      {listQ.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">The list could not be loaded.</div>}
-      {classesQ.data?.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500"><p className="max-w-none text-center">No classes are linked to you in the Qur'an tracker yet.</p></div>}
+      {listQ.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">{tr("The list could not be loaded.")}</div>}
+      {classesQ.data?.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500"><p className="max-w-none text-center">{tr("No classes are linked to you in the Qur'an tracker yet.")}</p></div>}
 
       <div className="space-y-3">
         {students.map(s => (
@@ -107,19 +108,19 @@ const QuranAssessments = () => {
               <button onClick={() => setOpen(open === s.id ? null : s.id)} className="text-left min-w-0">
                 <div className="font-black text-slate-900">{s.name}</div>
                 <div className="text-xs text-slate-500">
-                  {s.count} assessment{s.count === 1 ? '' : 's'}{s.average != null ? ` · average ${s.average}%` : ''}
+                  {s.count === 1 ? tr('1 assessment') : tr('{n} assessments', { n: s.count })}{s.average != null ? ` · ${tr('average')} ${s.average}%` : ''}
                   {s.latest ? ` · latest: ${KIND_LABEL[s.latest.kind]}${s.latest.percent != null ? ` ${s.latest.percent}%` : ''}` : ''}
                 </div>
-                {s.juzPassed.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{s.juzPassed.map(j => <span key={j} className="text-[10px] font-black bg-emerald-100 text-emerald-700 rounded-full px-2 py-0.5">Juz {j} ✓</span>)}</div>}
+                {s.juzPassed.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{s.juzPassed.map(j => <span key={j} className="text-[10px] font-black bg-emerald-100 text-emerald-700 rounded-full px-2 py-0.5">{tr("Juz")}{" "}{j} ✓</span>)}</div>}
               </button>
               <div className="flex gap-2">
-                <button onClick={() => { setForm(blankForm()); setAddFor(s); }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-emerald-700">Add assessment</button>
-                <button onClick={() => { setCert({ kind: 'juz', juz: s.juzPassed[0] || '', surahNumber: '', title: '', detail: '' }); setCertFor(s); }} className="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-700 text-[11px] font-black uppercase tracking-widest hover:bg-emerald-50">Certificate</button>
+                <button onClick={() => { setForm(blankForm()); setAddFor(s); }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-emerald-700">{tr("Add assessment")}</button>
+                <button onClick={() => { setCert({ kind: 'juz', juz: s.juzPassed[0] || '', surahNumber: '', title: '', detail: '' }); setCertFor(s); }} className="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-700 text-[11px] font-black uppercase tracking-widest hover:bg-emerald-50">{tr("Certificate")}</button>
               </div>
             </div>
             {open === s.id && (
               <div className="mt-3 border-t border-slate-50 pt-3">
-                {histQ.isLoading ? <div className="h-10 bg-slate-100 rounded animate-pulse" /> : (histQ.data || []).length === 0 ? <p className="text-sm text-slate-500 max-w-none text-left">Nothing recorded yet.</p> : (
+                {histQ.isLoading ? <div className="h-10 bg-slate-100 rounded animate-pulse" /> : (histQ.data || []).length === 0 ? <p className="text-sm text-slate-500 max-w-none text-left">{tr("Nothing recorded yet.")}</p> : (
                   <ul className="divide-y divide-slate-50 text-sm">
                     {histQ.data.map(a => (
                       <li key={a.id} className="py-2 flex items-center justify-between gap-3">
@@ -129,8 +130,8 @@ const QuranAssessments = () => {
                         </div>
                         <div className="flex items-center gap-3 whitespace-nowrap">
                           {a.percent != null && <span className="font-black">{a.score}/{a.maxScore} <span className="text-slate-400">({a.percent}%)</span></span>}
-                          {a.passed != null && <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${a.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>{a.passed ? 'Passed' : 'Not yet'}</span>}
-                          <button onClick={() => removeAssessment(a.id)} className="text-xs text-rose-600 font-bold hover:underline">Delete</button>
+                          {a.passed != null && <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${a.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>{a.passed ? tr("Passed") : tr("Not yet")}</span>}
+                          <button onClick={() => removeAssessment(a.id)} className="text-xs text-rose-600 font-bold hover:underline">{tr("Delete")}</button>
                         </div>
                       </li>
                     ))}
@@ -151,8 +152,8 @@ const QuranAssessments = () => {
               ))}
             </div>
             <label className="block">{label('Date')}<input type="date" required max={today()} value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className={inputCls} /></label>
-            {form.kind === 'juz_exam' && <label className="block">{label('Juz examined')}<select required value={form.juz} onChange={e => setForm({ ...form, juz: e.target.value })} className={inputCls}><option value="">Choose…</option>{Array.from({ length: 30 }, (_, i) => i + 1).map(n => <option key={n} value={n}>Juz {n}</option>)}</select></label>}
-            {form.kind === 'surah_test' && <label className="block">{label('Surah tested')}<select required value={form.surahNumber} onChange={e => setForm({ ...form, surahNumber: e.target.value })} className={inputCls}><option value="">Choose…</option>{SURAHS.map(s => <option key={s.n} value={s.n}>{s.n}. {s.en} · {s.ar}</option>)}</select></label>}
+            {form.kind === 'juz_exam' && <label className="block">{label('Juz examined')}<select required value={form.juz} onChange={e => setForm({ ...form, juz: e.target.value })} className={inputCls}><option value="">{tr("Choose…")}</option>{Array.from({ length: 30 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{tr("Juz")}{" "}{n}</option>)}</select></label>}
+            {form.kind === 'surah_test' && <label className="block">{label('Surah tested')}<select required value={form.surahNumber} onChange={e => setForm({ ...form, surahNumber: e.target.value })} className={inputCls}><option value="">{tr("Choose…")}</option>{SURAHS.map(s => <option key={s.n} value={s.n}>{s.n}. {s.en} · {s.ar}</option>)}</select></label>}
             {form.kind === 'tajweed' ? (
               <div className="space-y-2">
                 {RUBRIC.map(([k, l]) => (
@@ -163,7 +164,7 @@ const QuranAssessments = () => {
                     ))}</div>
                   </div>
                 ))}
-                <div className="text-xs text-slate-500 text-right">Total {Object.values(form.rubric).reduce((a, b) => a + b, 0)} / 25</div>
+                <div className="text-xs text-slate-500 text-right">{tr("Total")}{" "}{Object.values(form.rubric).reduce((a, b) => a + b, 0)} / 25</div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">
@@ -172,8 +173,8 @@ const QuranAssessments = () => {
               </div>
             )}
             <label className="block">{label('Remarks (optional)')}<textarea rows={2} maxLength={1000} value={form.remarks} onChange={e => setForm({ ...form, remarks: e.target.value })} className={inputCls} /></label>
-            <div className="text-xs text-slate-500">A score of 50% or more is marked as passed.</div>
-            <button disabled={busy} className="w-full py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">{busy ? 'Saving…' : 'Save assessment'}</button>
+            <div className="text-xs text-slate-500">{tr("A score of 50% or more is marked as passed.")}</div>
+            <button disabled={busy} className="w-full py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">{busy ? tr("Saving…") : tr("Save assessment")}</button>
           </form>
         </Modal>
       )}
@@ -186,12 +187,12 @@ const QuranAssessments = () => {
                 <button type="button" key={k} onClick={() => setCert({ ...cert, kind: k })} className={`py-2 rounded-xl text-xs font-bold border ${cert.kind === k ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200'}`}>{l}</button>
               ))}
             </div>
-            {cert.kind === 'juz' && <label className="block">{label('Juz')}<select required value={cert.juz} onChange={e => setCert({ ...cert, juz: e.target.value })} className={inputCls}><option value="">Choose…</option>{Array.from({ length: 30 }, (_, i) => i + 1).map(n => <option key={n} value={n}>Juz {n}{certFor.juzPassed.includes(n) ? ' ✓ exam passed' : ''}</option>)}</select></label>}
-            {cert.kind === 'surah' && <label className="block">{label('Surah')}<select required value={cert.surahNumber} onChange={e => setCert({ ...cert, surahNumber: e.target.value })} className={inputCls}><option value="">Choose…</option>{SURAHS.map(s => <option key={s.n} value={s.n}>{s.n}. {s.en}</option>)}</select></label>}
-            {cert.kind === 'excellence' && <label className="block">{label('Title')}<input required maxLength={120} value={cert.title} onChange={e => setCert({ ...cert, title: e.target.value })} placeholder="e.g. Excellence in Tajweed" className={inputCls} /></label>}
-            <label className="block">{label('Note (optional)')}<input maxLength={300} value={cert.detail} onChange={e => setCert({ ...cert, detail: e.target.value })} placeholder="e.g. First Term 2026" className={inputCls} /></label>
-            <div className="text-xs text-slate-500">Each certificate gets its own number. The same certificate cannot be issued twice.</div>
-            <button disabled={busy} className="w-full py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">{busy ? 'Issuing…' : 'Issue and open'}</button>
+            {cert.kind === 'juz' && <label className="block">{label('Juz')}<select required value={cert.juz} onChange={e => setCert({ ...cert, juz: e.target.value })} className={inputCls}><option value="">{tr("Choose…")}</option>{Array.from({ length: 30 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{tr("Juz")}{" "}{n}{certFor.juzPassed.includes(n) ? tr(" ✓ exam passed") : ''}</option>)}</select></label>}
+            {cert.kind === 'surah' && <label className="block">{label('Surah')}<select required value={cert.surahNumber} onChange={e => setCert({ ...cert, surahNumber: e.target.value })} className={inputCls}><option value="">{tr("Choose…")}</option>{SURAHS.map(s => <option key={s.n} value={s.n}>{s.n}. {s.en}</option>)}</select></label>}
+            {cert.kind === 'excellence' && <label className="block">{label('Title')}<input required maxLength={120} value={cert.title} onChange={e => setCert({ ...cert, title: e.target.value })} placeholder={tr("e.g. Excellence in Tajweed")} className={inputCls} /></label>}
+            <label className="block">{label('Note (optional)')}<input maxLength={300} value={cert.detail} onChange={e => setCert({ ...cert, detail: e.target.value })} placeholder={tr("e.g. First Term 2026")} className={inputCls} /></label>
+            <div className="text-xs text-slate-500">{tr("Each certificate gets its own number. The same certificate cannot be issued twice.")}</div>
+            <button disabled={busy} className="w-full py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">{busy ? tr("Issuing…") : tr("Issue and open")}</button>
           </form>
         </Modal>
       )}

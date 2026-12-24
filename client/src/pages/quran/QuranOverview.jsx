@@ -7,6 +7,7 @@ import { formatDateVerbose } from '../../utils/formatters';
 import { toCsv, downloadCsv } from '../../utils/csv';
 import { hijriDate } from '../../utils/hijri';
 import Ring from '../../components/home/Ring';
+import { t as tr, dateLocale } from '../../i18n';
 
 const classCols = [
   { header: 'Class', value: c => c.name }, { header: 'Students', value: c => c.students },
@@ -53,26 +54,26 @@ const QuranOverview = () => {
 
   const t = data?.totals;
   const maxWeek = Math.max(1, ...(data?.trend || []).map(x => x.count));
-  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const today = new Date().toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="text-left">
           <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">{today}{hijriDate(new Date()) ? ` · ${hijriDate(new Date())}` : ''}</p>
-          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">{isOffice ? 'School office' : 'Halaqah overview'}</h1>
+          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">{isOffice ? tr("School office") : tr("Halaqah overview")}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canWrite && <Link to="/dashboard/quran-daily" className="px-5 py-2.5 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300">Record today's hifz</Link>}
-          <Link to="/dashboard/quran-tracker" className="px-5 py-2.5 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800">Open tracker</Link>
+          {canWrite && <Link to="/dashboard/quran-daily" className="px-5 py-2.5 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300">{tr("Record today's hifz")}</Link>}
+          <Link to="/dashboard/quran-tracker" className="px-5 py-2.5 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800">{tr("Open tracker")}</Link>
         </div>
       </header>
 
       {isOffice && (
         <section className="bg-white border-t-2 border-lapis-700 shadow-sm">
           <div className="px-5 pt-4 pb-2 text-left">
-            <h2 className="m-0 text-left font-heading text-xl text-lapis-800 font-medium">Set up your school</h2>
-            <p className="m-0 max-w-none text-left text-sm text-slate-600">Work through these in order. Each opens the page where you do it.</p>
+            <h2 className="m-0 text-left font-heading text-xl text-lapis-800 font-medium">{tr("Set up your school")}</h2>
+            <p className="m-0 max-w-none text-left text-sm text-slate-600">{tr("Work through these in order. Each opens the page where you do it.")}</p>
           </div>
           <ol className="list-none m-0 p-0 grid sm:grid-cols-2 lg:grid-cols-5 border-t border-lapis-100">
             {[
@@ -86,9 +87,9 @@ const QuranOverview = () => {
                 <Link to={x.to} className="block h-full p-4 text-left hover:bg-lapis-50 transition-colors">
                   <span className="flex items-center gap-2">
                     <span className={`w-6 h-6 flex items-center justify-center text-xs font-bold ${x.done ? 'bg-gold-400 text-lapis-900' : 'bg-lapis-700 text-white'}`}>{x.done ? '✓' : x.n}</span>
-                    <span className="font-heading text-lg text-lapis-800 leading-tight">{x.t}</span>
+                    <span className="font-heading text-lg text-lapis-800 leading-tight">{tr(x.t)}</span>
                   </span>
-                  <span className="block mt-1.5 text-sm text-slate-600">{x.d}</span>
+                  <span className="block mt-1.5 text-sm text-slate-600">{tr(x.d)}</span>
                 </Link>
               </li>
             ))}
@@ -99,15 +100,14 @@ const QuranOverview = () => {
       {isLoading && <div className="h-64 bg-white border-t-2 border-lapis-700 animate-pulse" />}
 
       {isError && (
-        <div className="bg-white border-t-2 border-gold-400 p-5 text-sm text-slate-700 max-w-none">
-          The overview could not be loaded. It may not be switched on for this school.{' '}
-          <button onClick={() => refetch()} className="font-bold underline text-lapis-700">Try again</button>
+        <div className="bg-white border-t-2 border-gold-400 p-5 text-sm text-slate-700 max-w-none">{tr("The overview could not be loaded. It may not be switched on for this school.")}{' '}
+          <button onClick={() => refetch()} className="font-bold underline text-lapis-700">{tr("Try again")}</button>
         </div>
       )}
 
       {data && t.students === 0 && (
         <div className="bg-white border-t-2 border-lapis-700 p-8 text-center text-slate-600">
-          <p className="max-w-none text-center m-0">No class is linked to you yet. A class teacher, or a teacher assigned to a Qur'an subject in a class, sees that class here.</p>
+          <p className="max-w-none text-center m-0">{tr("No class is linked to you yet. A class teacher, or a teacher assigned to a Qur'an subject in a class, sees that class here.")}</p>
         </div>
       )}
 
@@ -115,12 +115,12 @@ const QuranOverview = () => {
         <>
           <section className="bg-lapis-800 text-white">
             <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 p-5 sm:p-6">
-              <Ring dark value={t.activeThisWeek} max={t.students} size={124} label={t.activeThisWeek} sub={`of ${t.students} recorded`} />
+              <Ring dark value={t.activeThisWeek} max={t.students} size={124} label={t.activeThisWeek} sub={tr('of {n} recorded', { n: t.students })} />
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 flex-1 m-0">
                 {[['Entries this week', t.recordsThisWeek], ['Entries, 30 days', t.recordsThisMonth], ['Revision overdue', t.revisionOverdueStudents ?? 0, 'students'], ['Halaqat', t.classes]].map(([k, v, unit]) => (
                   <div key={k} className="border-l-2 border-gold-400 pl-3">
-                    <dd className="font-heading text-3xl leading-none m-0">{v}{unit && <span className="text-xs font-sans text-lapis-200 ml-1">{unit}</span>}</dd>
-                    <dt className="text-[10.5px] font-bold uppercase tracking-widest text-lapis-200 mt-1">{k}</dt>
+                    <dd className="font-heading text-3xl leading-none m-0">{v}{unit && <span className="text-xs font-sans text-lapis-200 ml-1">{tr(unit)}</span>}</dd>
+                    <dt className="text-[10.5px] font-bold uppercase tracking-widest text-lapis-200 mt-1">{tr(k)}</dt>
                   </div>
                 ))}
               </dl>
@@ -129,16 +129,15 @@ const QuranOverview = () => {
 
           {t.classesWithoutTarget > 0 && (
             <div className="border-l-4 border-gold-400 bg-gold-50 px-4 py-3 text-sm text-gold-800 max-w-none text-left">
-              {t.classesWithoutTarget} class{t.classesWithoutTarget === 1 ? ' has' : 'es have'} no Qur'an target for this term. Set one in the tracker so progress can be measured.
-            </div>
+              {t.classesWithoutTarget === 1 ? tr('1 class has no Qur\'an target for this term. Set one in the tracker so progress can be measured.') : tr('{n} classes have no Qur\'an target for this term. Set one in the tracker so progress can be measured.', { n: t.classesWithoutTarget })}</div>
           )}
 
           <div className="grid lg:grid-cols-5 gap-5">
             <div className="lg:col-span-3">
-              <Section title="Halaqat" aside={
+              <Section title={tr("Halaqat")} aside={
                 <span className="flex gap-3 text-xs">
-                  <button onClick={() => downloadCsv(`quran-classes-${stamp()}.csv`, toCsv(data.classes, classCols))} className="font-bold text-lapis-600 hover:text-lapis-800 underline underline-offset-4">Classes CSV</button>
-                  <button onClick={() => downloadCsv(`quran-students-${stamp()}.csv`, toCsv(data.studentRows || [], studentCols))} className="font-bold text-lapis-600 hover:text-lapis-800 underline underline-offset-4">Students CSV</button>
+                  <button onClick={() => downloadCsv(`quran-classes-${stamp()}.csv`, toCsv(data.classes, classCols))} className="font-bold text-lapis-600 hover:text-lapis-800 underline underline-offset-4">{tr("Classes CSV")}</button>
+                  <button onClick={() => downloadCsv(`quran-students-${stamp()}.csv`, toCsv(data.studentRows || [], studentCols))} className="font-bold text-lapis-600 hover:text-lapis-800 underline underline-offset-4">{tr("Students CSV")}</button>
                 </span>}>
                 <ul className="list-none p-0 m-0 divide-y divide-lapis-100">
                   {data.classes.map(c => {
@@ -147,19 +146,17 @@ const QuranOverview = () => {
                       <li key={c.id} className="py-3">
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="font-heading text-lg text-lapis-800 leading-tight">{c.name}</span>
-                          <span className={`text-[11px] font-bold uppercase tracking-wider ${TONE[c.averageStatus] || 'text-slate-400'}`}>{c.averageStatus || 'No grade'}</span>
+                          <span className={`text-[11px] font-bold uppercase tracking-wider ${TONE[c.averageStatus] || 'text-slate-400'}`}>{c.averageStatus ? tr(c.averageStatus) : tr("No grade")}</span>
                         </div>
                         <div className="mt-1.5 flex items-center gap-3">
-                          <div className="flex-1 h-2 bg-lapis-100" role="img" aria-label={`${c.activeThisWeek} of ${c.students} students recorded this week`}>
+                          <div className="flex-1 h-2 bg-lapis-100" role="img" aria-label={tr('{a} of {n} students recorded this week', { a: c.activeThisWeek, n: c.students })}>
                             <div className="h-full bg-lapis-700" style={{ width: `${Math.round(share * 100)}%` }} />
                           </div>
-                          <span className="text-xs text-slate-600 tabular-nums whitespace-nowrap">{c.activeThisWeek}/{c.students} this week</span>
+                          <span className="text-xs text-slate-600 tabular-nums whitespace-nowrap">{c.activeThisWeek}/{c.students}{" "}{tr("this week")}</span>
                         </div>
-                        <p className="max-w-none text-left m-0 mt-1 text-xs text-slate-500">
-                          Average {c.averageJuzCovered} juz · {c.recordsThisWeek} entries this week
-                          {c.revisionOverdueStudents > 0 && <span className="text-gold-700 font-semibold"> · {c.revisionOverdueStudents} with revision overdue</span>}
-                          {!c.hasTarget && <span> · no target</span>}
-                          {c.lastEntry && <span> · last entry {String(c.lastEntry).slice(0, 10)}</span>}
+                        <p className="max-w-none text-left m-0 mt-1 text-xs text-slate-500">{tr("Average")}{" "}{c.averageJuzCovered}{" "}{tr("juz ·")}{" "}{c.recordsThisWeek}{" "}{tr("entries this week")}{c.revisionOverdueStudents > 0 && <span className="text-gold-700 font-semibold"> · {c.revisionOverdueStudents}{" "}{tr("with revision overdue")}</span>}
+                          {!c.hasTarget && <span>{" "}{tr("· no target")}</span>}
+                          {c.lastEntry && <span>{" "}{tr("· last entry")}{" "}{String(c.lastEntry).slice(0, 10)}</span>}
                         </p>
                       </li>
                     );
@@ -169,14 +166,14 @@ const QuranOverview = () => {
             </div>
 
             <div className="lg:col-span-2">
-              <Section title="Needs a follow-up" aside={<span className="text-xs text-slate-500">{data.attention.length ? `${data.attention.length} students` : ''}</span>}>
+              <Section title={tr("Needs a follow-up")} aside={<span className="text-xs text-slate-500">{data.attention.length ? tr('{n} students', { n: data.attention.length }) : ''}</span>}>
                 {data.attention.length === 0
-                  ? <p className="max-w-none text-left m-0 text-sm text-slate-500">No one needs a follow-up right now.</p>
+                  ? <p className="max-w-none text-left m-0 text-sm text-slate-500">{tr("No one needs a follow-up right now.")}</p>
                   : <ul className="list-none p-0 m-0 divide-y divide-lapis-100">
                     {data.attention.map(a => (
                       <li key={a.id} className="py-2.5 text-left">
                         <p className="max-w-none text-left m-0 text-[15px] font-semibold text-ink">{a.name}</p>
-                        <p className="max-w-none text-left m-0 text-xs text-slate-500"><span className="text-gold-700 font-semibold">{a.reason}</span>{a.className && ` · ${a.className}`}</p>
+                        <p className="max-w-none text-left m-0 text-xs text-slate-500"><span className="text-gold-700 font-semibold">{tr(a.reason)}</span>{a.className && ` · ${a.className}`}</p>
                       </li>
                     ))}
                   </ul>}
@@ -185,8 +182,8 @@ const QuranOverview = () => {
           </div>
 
           {data.trend && data.trend.some(w => w.count > 0) && (
-            <Section title="Last eight weeks" aside={<span className="text-xs text-slate-500">entries per week</span>}>
-              <div className="flex items-end gap-2 h-28" role="img" aria-label="Entries per week for the last eight weeks">
+            <Section title={tr("Last eight weeks")} aside={<span className="text-xs text-slate-500">{tr("entries per week")}</span>}>
+              <div className="flex items-end gap-2 h-28" role="img" aria-label={tr("Entries per week for the last eight weeks")}>
                 {data.trend.map(w => (
                   <div key={w.weekStart} className="flex-1 flex flex-col items-center justify-end h-full" title={`Week from ${w.weekStart}: ${w.count} entries`}>
                     <span className="text-[10px] font-bold text-slate-500">{w.count || ''}</span>

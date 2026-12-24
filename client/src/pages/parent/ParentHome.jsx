@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api';
+import { t } from '../../i18n';
 import QuranHomeBody from '../../components/home/QuranHomeBody';
 
 // A parent's home: pick a child, then the same page the child sees.
@@ -21,9 +22,9 @@ const ParentHome = () => {
   return (
     <div className="space-y-5">
       <header className="text-left">
-        <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">Assalamu alaikum</p>
+        <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">{t('Assalamu alaikum')}</p>
         <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">
-          {child ? `${child.user?.firstName}'s Qur'an` : "Your children's Qur'an"}
+          {child ? t("{name}'s Qur'an", { name: child.user?.firstName }) : t("Your children's Qur'an")}
         </h1>
       </header>
 

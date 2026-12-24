@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { toast } from '../../utils/toast';
 import { useAuth } from '../../context/AuthContext';
 import { FiSend, FiTrash2, FiBookmark } from 'react-icons/fi';
+import { t, dateLocale } from '../../i18n';
 
 const CATEGORIES = [
   { key: 'general', label: 'General', chip: 'bg-lapis-50 text-lapis-700' },
@@ -18,7 +19,7 @@ const WHOLE_SCHOOL = [
   { value: 'student', label: 'All students' },
   { value: 'teacher', label: 'All teachers' }
 ];
-const fmt = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const fmt = d => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 const emptyForm = { title: '', content: '', audience: '', category: 'general', isPinned: false, expiresAt: '' };
 
 // Notices for the whole school or for one halaqah. Teachers post to their own halaqahs; the office posts to anyone.
@@ -78,56 +79,50 @@ const QuranNotices = () => {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">Notices</p>
-          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">Notice board</h1>
+          <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">{t("Notices")}</p>
+          <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">{t("Notice board")}</h1>
         </div>
         {canPost && (
           <button type="button" onClick={() => setOpen(o => !o)} className="px-5 py-2 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300 inline-flex items-center gap-2">
-            <FiSend className="w-4 h-4" /> {open ? 'Close' : 'New notice'}
+            <FiSend className="w-4 h-4" /> {open ? t("Close") : t("New notice")}
           </button>
         )}
       </header>
 
-      {noTarget && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">No halaqah is linked to you yet, so there is nobody to send a notice to. Ask the school administrator to assign you to a class.</div>}
+      {noTarget && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">{t("No halaqah is linked to you yet, so there is nobody to send a notice to. Ask the school administrator to assign you to a class.")}</div>}
 
       {open && audiences.length > 0 && (
         <form onSubmit={submit} className="bg-white border-t-2 border-gold-400 shadow-sm p-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-lapis-800">Send to
-              <select className={`${field} mt-1`} value={audience} onChange={e => set('audience', e.target.value)}>
-                {audiences.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+            <label className="block text-sm font-semibold text-lapis-800">{t("Send to")}<select className={`${field} mt-1`} value={audience} onChange={e => set('audience', e.target.value)}>
+                {audiences.map(a => <option key={a.value} value={a.value}>{t(a.label)}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-semibold text-lapis-800">Type
-              <select className={`${field} mt-1`} value={form.category} onChange={e => set('category', e.target.value)}>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
+            <label className="block text-sm font-semibold text-lapis-800">{t("Type")}<select className={`${field} mt-1`} value={form.category} onChange={e => set('category', e.target.value)}>
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{t(c.label)}</option>)}
               </select>
             </label>
           </div>
-          <label className="block text-sm font-semibold text-lapis-800">Title
-            <input className={`${field} mt-1`} maxLength={120} required value={form.title} onChange={e => set('title', e.target.value)} placeholder="e.g. Halaqah moves to 4 pm on Friday" />
+          <label className="block text-sm font-semibold text-lapis-800">{t("Title")}<input className={`${field} mt-1`} maxLength={120} required value={form.title} onChange={e => set('title', e.target.value)} placeholder={t("e.g. Halaqah moves to 4 pm on Friday")} />
           </label>
-          <label className="block text-sm font-semibold text-lapis-800">Message
-            <textarea className={`${field} mt-1 min-h-[110px]`} maxLength={2000} required value={form.content} onChange={e => set('content', e.target.value)} />
+          <label className="block text-sm font-semibold text-lapis-800">{t("Message")}<textarea className={`${field} mt-1 min-h-[110px]`} maxLength={2000} required value={form.content} onChange={e => set('content', e.target.value)} />
           </label>
           <div className="flex flex-wrap items-center gap-5">
-            <label className="text-sm font-semibold text-lapis-800">Show until (optional)
-              <input type="date" className={`${field} mt-1`} value={form.expiresAt} onChange={e => set('expiresAt', e.target.value)} />
+            <label className="text-sm font-semibold text-lapis-800">{t("Show until (optional)")}<input type="date" className={`${field} mt-1`} value={form.expiresAt} onChange={e => set('expiresAt', e.target.value)} />
             </label>
             {office && (
               <label className="inline-flex items-center gap-2 text-sm font-semibold text-lapis-800">
-                <input type="checkbox" checked={form.isPinned} onChange={e => set('isPinned', e.target.checked)} /> Pin to the top
-              </label>
+                <input type="checkbox" checked={form.isPinned} onChange={e => set('isPinned', e.target.checked)} />{" "}{t("Pin to the top")}</label>
             )}
           </div>
-          <p className="m-0 max-w-none text-left text-xs text-slate-500">Everyone in the audience gets a phone notification if they have turned notifications on.</p>
-          <button type="submit" disabled={sending} className="px-6 py-2 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800 disabled:opacity-50">{sending ? 'Posting…' : 'Post notice'}</button>
+          <p className="m-0 max-w-none text-left text-xs text-slate-500">{t("Everyone in the audience gets a phone notification if they have turned notifications on.")}</p>
+          <button type="submit" disabled={sending} className="px-6 py-2 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800 disabled:opacity-50">{sending ? t("Posting…") : t("Post notice")}</button>
         </form>
       )}
 
       {listQ.isLoading && <div className="h-40 animate-pulse bg-white" />}
-      {listQ.isError && <p className="m-0 max-w-none text-left text-rose-700">Could not load notices. Try again.</p>}
-      {listQ.isSuccess && notices.length === 0 && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">There are no notices right now.</div>}
+      {listQ.isError && <p className="m-0 max-w-none text-left text-rose-700">{t("Could not load notices. Try again.")}</p>}
+      {listQ.isSuccess && notices.length === 0 && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">{t("There are no notices right now.")}</div>}
 
       <ul className="list-none m-0 p-0 space-y-3">
         {notices.map(n => {
@@ -137,11 +132,11 @@ const QuranNotices = () => {
             <li key={n.id} className={`bg-white shadow-sm p-5 border-l-4 ${n.isPinned ? 'border-gold-400' : 'border-lapis-200'}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${cat.chip}`}>{cat.label}</span>
-                  <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">{n.halaqah ? n.halaqah : n.audience === 'all' ? 'Everyone' : n.audience}</span>
-                  {n.isPinned && <FiBookmark className="w-4 h-4 text-gold-600" aria-label="Pinned" />}
+                  <span className={`px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${cat.chip}`}>{t(cat.label)}</span>
+                  <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">{n.halaqah ? n.halaqah : n.audience === 'all' ? t("Everyone") : n.audience}</span>
+                  {n.isPinned && <FiBookmark className="w-4 h-4 text-gold-600" aria-label={t("Pinned")} />}
                 </div>
-                {canRemove && <button type="button" onClick={() => remove(n)} className="p-1.5 text-rose-500 hover:text-rose-700" aria-label="Remove notice"><FiTrash2 className="w-4 h-4" /></button>}
+                {canRemove && <button type="button" onClick={() => remove(n)} className="p-1.5 text-rose-500 hover:text-rose-700" aria-label={t("Remove notice")}><FiTrash2 className="w-4 h-4" /></button>}
               </div>
               <h2 className="m-0 mt-2 text-left font-heading text-xl text-lapis-800 font-medium">{n.title}</h2>
               <p className="m-0 mt-1 max-w-none text-left text-slate-700 whitespace-pre-line">{n.content}</p>

@@ -7,10 +7,11 @@ import SurahPicker from '../../components/quran/SurahPicker';
 import AudioCapture from '../../components/quran/AudioCapture';
 import { surahInfo } from '../../utils/quranData';
 import RecitationPlayer from '../../components/quran/RecitationPlayer';
+import { t as tr, dateLocale } from '../../i18n';
 
 const RATING_ON = { Poor: 'bg-rose-600 text-white border-rose-600', Fair: 'bg-amber-500 text-white border-amber-500', Good: 'bg-lapis-600 text-white border-lapis-600', Excellent: 'bg-emerald-600 text-white border-emerald-600' };
 const field = 'w-full border border-lapis-200 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:border-lapis-600';
-const fmt = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const fmt = d => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
 const getJson = async url => { const r = await api.get(url); if (!r.ok) throw new Error('x'); return r.json(); };
 const lesson = s => {
   const info = s.surahNumber ? surahInfo(s.surahNumber) : null;
@@ -20,12 +21,12 @@ const lesson = s => {
 };
 
 function Feedback({ s, tags }) {
-  if (s.status !== 'reviewed') return <p className="m-0 mt-2 max-w-none text-left text-sm text-slate-500">Waiting for the teacher.</p>;
+  if (s.status !== 'reviewed') return <p className="m-0 mt-2 max-w-none text-left text-sm text-slate-500">{tr("Waiting for the teacher.")}</p>;
   return (
     <div className="mt-3 bg-paper border-l-4 border-gold-400 p-3 space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        {s.rating && <span className={`px-2 py-0.5 text-xs font-bold border ${RATING_ON[s.rating]}`}>{s.rating}</span>}
-        {s.tajweedTags.map(t => <span key={t} className="px-2 py-0.5 text-xs font-bold bg-lapis-50 text-lapis-700">{tags[t] || t}</span>)}
+        {s.rating && <span className={`px-2 py-0.5 text-xs font-bold border ${RATING_ON[s.rating]}`}>{tr(s.rating)}</span>}
+        {s.tajweedTags.map(t => <span key={t} className="px-2 py-0.5 text-xs font-bold bg-lapis-50 text-lapis-700">{tr(tags[t] || t)}</span>)}
       </div>
       {s.feedbackText && <p className="m-0 max-w-none text-left text-sm text-slate-800 whitespace-pre-line">{s.feedbackText}</p>}
       {s.feedbackAudioUrl && <RecitationPlayer url={s.feedbackAudioUrl} />}
@@ -59,14 +60,13 @@ function SendForm({ studentId, onSent, enabled }) {
   };
   return (
     <form onSubmit={submit} className="bg-white border-t-2 border-gold-400 shadow-sm p-5 space-y-4">
-      <h2 className="m-0 text-left font-heading text-xl text-lapis-800 font-medium">Send a recitation</h2>
-      {!enabled && <p className="m-0 max-w-none text-left text-sm text-rose-700">Audio storage is not set up yet. Ask the school administrator.</p>}
-      <div><p className="m-0 mb-1 max-w-none text-left text-sm font-semibold text-lapis-800">What did you recite? (optional)</p><SurahPicker value={pick} onChange={setPick} /></div>
+      <h2 className="m-0 text-left font-heading text-xl text-lapis-800 font-medium">{tr("Send a recitation")}</h2>
+      {!enabled && <p className="m-0 max-w-none text-left text-sm text-rose-700">{tr("Audio storage is not set up yet. Ask the school administrator.")}</p>}
+      <div><p className="m-0 mb-1 max-w-none text-left text-sm font-semibold text-lapis-800">{tr("What did you recite? (optional)")}</p><SurahPicker value={pick} onChange={setPick} /></div>
       <AudioCapture value={file} onChange={setFile} />
-      <label className="block text-sm font-semibold text-lapis-800">Note for the teacher (optional)
-        <input className={`${field} mt-1`} maxLength={300} value={note} onChange={e => setNote(e.target.value)} />
+      <label className="block text-sm font-semibold text-lapis-800">{tr("Note for the teacher (optional)")}<input className={`${field} mt-1`} maxLength={300} value={note} onChange={e => setNote(e.target.value)} />
       </label>
-      <button type="submit" disabled={busy || !enabled} className="px-6 py-2 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300 disabled:opacity-50">{busy ? 'Sending…' : 'Send to the teacher'}</button>
+      <button type="submit" disabled={busy || !enabled} className="px-6 py-2 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300 disabled:opacity-50">{busy ? tr("Sending…") : tr("Send to the teacher")}</button>
     </form>
   );
 }
@@ -90,15 +90,15 @@ function Family() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">Recitation</p>
-        <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">Recite to your teacher</h1>
+        <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">{tr("Recitation")}</p>
+        <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">{tr("Recite to your teacher")}</h1>
       </header>
       {kids.length > 1 && (
         <div role="tablist" className="flex flex-wrap gap-2">
           {kids.map(k => <button key={k.id} role="tab" aria-selected={k.id === id} onClick={() => setPick(k.id)} className={`px-4 py-2 text-sm font-semibold border ${k.id === id ? 'bg-lapis-700 text-white border-lapis-700' : 'bg-white text-lapis-700 border-lapis-200'}`}>{k.name}</button>)}
         </div>
       )}
-      {!id && !wardsQ.isLoading && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">No student is linked to this account.</div>}
+      {!id && !wardsQ.isLoading && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">{tr("No student is linked to this account.")}</div>}
       {id && <SendForm studentId={id} enabled={cfgQ.data ? cfgQ.data.audioStorage : true} onSent={() => qc.invalidateQueries({ queryKey: ['quran-sub-family', id] })} />}
       {listQ.isLoading && <div className="h-24 animate-pulse bg-white" />}
       <ul className="list-none m-0 p-0 space-y-3">
@@ -106,15 +106,15 @@ function Family() {
           <li key={s.id} className="bg-white shadow-sm p-4 border-l-4 border-lapis-200">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-heading text-lg text-lapis-800">{lesson(s)}</span>
-              <span className="text-xs text-slate-500">{fmt(s.createdAt)}{s.status === 'pending' ? ' · waiting' : ''}</span>
+              <span className="text-xs text-slate-500">{fmt(s.createdAt)}{s.status === 'pending' ? tr(" · waiting") : ''}</span>
             </div>
             {s.note && <p className="m-0 max-w-none text-left text-sm text-slate-600">{s.note}</p>}
             <RecitationPlayer url={s.audioUrl} className="w-full h-9 mt-2" />
             <Feedback s={s} tags={tags} />
-            {s.status === 'pending' && <button type="button" onClick={() => remove(s)} className="mt-2 text-xs font-bold text-rose-700 underline">Take back</button>}
+            {s.status === 'pending' && <button type="button" onClick={() => remove(s)} className="mt-2 text-xs font-bold text-rose-700 underline">{tr("Take back")}</button>}
           </li>
         ))}
-        {listQ.isSuccess && listQ.data.length === 0 && <li className="bg-white border-t-2 border-lapis-700 p-5 text-slate-600">No recitations sent yet.</li>}
+        {listQ.isSuccess && listQ.data.length === 0 && <li className="bg-white border-t-2 border-lapis-700 p-5 text-slate-600">{tr("No recitations sent yet.")}</li>}
       </ul>
     </div>
   );
@@ -146,20 +146,19 @@ function ReviewForm({ s, cfg, onDone }) {
   };
   return (
     <form onSubmit={send} className="mt-3 pt-3 border-t border-lapis-100 space-y-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Rating">
-        {(cfg.ratings || []).map(r => <button key={r} type="button" aria-pressed={rating === r} onClick={() => setRating(rating === r ? '' : r)} className={`px-3 py-1.5 text-sm font-bold border ${rating === r ? RATING_ON[r] : 'bg-white text-lapis-700 border-lapis-200'}`}>{r}</button>)}
+      <div className="flex flex-wrap gap-2" role="group" aria-label={tr("Rating")}>
+        {(cfg.ratings || []).map(r => <button key={r} type="button" aria-pressed={rating === r} onClick={() => setRating(rating === r ? '' : r)} className={`px-3 py-1.5 text-sm font-bold border ${rating === r ? RATING_ON[r] : 'bg-white text-lapis-700 border-lapis-200'}`}>{tr(r)}</button>)}
       </div>
       <div>
-        <p className="m-0 mb-1 max-w-none text-left text-sm font-semibold text-lapis-800">Tajweed to work on</p>
+        <p className="m-0 mb-1 max-w-none text-left text-sm font-semibold text-lapis-800">{tr("Tajweed to work on")}</p>
         <div className="flex flex-wrap gap-2">
-          {Object.entries(cfg.tags || {}).map(([k, l]) => <button key={k} type="button" aria-pressed={tags.includes(k)} onClick={() => toggle(k)} className={`px-2.5 py-1 text-xs font-bold border ${tags.includes(k) ? 'bg-lapis-700 text-white border-lapis-700' : 'bg-white text-lapis-700 border-lapis-200'}`}>{l}</button>)}
+          {Object.entries(cfg.tags || {}).map(([k, l]) => <button key={k} type="button" aria-pressed={tags.includes(k)} onClick={() => toggle(k)} className={`px-2.5 py-1 text-xs font-bold border ${tags.includes(k) ? 'bg-lapis-700 text-white border-lapis-700' : 'bg-white text-lapis-700 border-lapis-200'}`}>{tr(l)}</button>)}
         </div>
       </div>
-      <label className="block text-sm font-semibold text-lapis-800">Message
-        <textarea className={`${field} mt-1 min-h-[80px]`} maxLength={1000} value={text} onChange={e => setText(e.target.value)} />
+      <label className="block text-sm font-semibold text-lapis-800">{tr("Message")}<textarea className={`${field} mt-1 min-h-[80px]`} maxLength={1000} value={text} onChange={e => setText(e.target.value)} />
       </label>
-      <div><p className="m-0 mb-1 max-w-none text-left text-sm font-semibold text-lapis-800">Voice note (optional)</p><AudioCapture value={voice} onChange={setVoice} /></div>
-      <button type="submit" disabled={busy} className="px-5 py-2 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800 disabled:opacity-50">{busy ? 'Sending…' : 'Send feedback'}</button>
+      <div><p className="m-0 mb-1 max-w-none text-left text-sm font-semibold text-lapis-800">{tr("Voice note (optional)")}</p><AudioCapture value={voice} onChange={setVoice} /></div>
+      <button type="submit" disabled={busy} className="px-5 py-2 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800 disabled:opacity-50">{busy ? tr("Sending…") : tr("Send feedback")}</button>
     </form>
   );
 }
@@ -179,12 +178,11 @@ function Teacher() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">Recitation</p>
-        <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">Recitations to review</h1>
+        <p className="max-w-none text-left m-0 text-[11px] font-bold uppercase tracking-[.2em] text-gold-600">{tr("Recitation")}</p>
+        <h1 className="m-0 text-left font-heading text-3xl sm:text-4xl text-lapis-800 font-medium leading-tight">{tr("Recitations to review")}</h1>
       </header>
       <div className="bg-white shadow-sm p-4 flex flex-wrap items-end gap-4">
-        <label className="block text-sm font-semibold text-lapis-800">Halaqah
-          <select className={`${field} mt-1 min-w-[10rem]`} value={cid} onChange={e => { setClassId(e.target.value); setOpen(null); }}>
+        <label className="block text-sm font-semibold text-lapis-800">{tr("Halaqah")}<select className={`${field} mt-1 min-w-[10rem]`} value={cid} onChange={e => { setClassId(e.target.value); setOpen(null); }}>
             {classes.map(c => <option key={c.id} value={c.id}>{`${c.name} ${c.arm || ''}`.trim()}</option>)}
           </select>
         </label>
@@ -192,7 +190,7 @@ function Teacher() {
           {[['pending', 'Waiting'], ['reviewed', 'Answered']].map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => { setStatus(k); setOpen(null); }} className={`px-4 py-2 text-sm font-semibold border ${status === k ? 'bg-lapis-700 text-white border-lapis-700' : 'bg-white text-lapis-700 border-lapis-200'}`}>{l}</button>)}
         </div>
       </div>
-      {classesQ.isSuccess && classes.length === 0 && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">No halaqah is linked to you yet.</div>}
+      {classesQ.isSuccess && classes.length === 0 && <div className="bg-white border-t-2 border-lapis-700 p-6 text-slate-600">{tr("No halaqah is linked to you yet.")}</div>}
       {listQ.isLoading && <div className="h-24 animate-pulse bg-white" />}
       <ul className="list-none m-0 p-0 space-y-3">
         {(listQ.data || []).map(s => (
@@ -204,11 +202,11 @@ function Teacher() {
             {s.note && <p className="m-0 max-w-none text-left text-sm text-slate-600">{s.note}</p>}
             <RecitationPlayer url={s.audioUrl} className="w-full h-9 mt-2" />
             {s.status === 'reviewed' && <Feedback s={s} tags={cfg.tags} />}
-            <button type="button" onClick={() => setOpen(open === s.id ? null : s.id)} className="mt-3 px-4 py-1.5 bg-lapis-700 text-white text-xs font-bold">{open === s.id ? 'Close' : s.status === 'reviewed' ? 'Edit feedback' : 'Give feedback'}</button>
+            <button type="button" onClick={() => setOpen(open === s.id ? null : s.id)} className="mt-3 px-4 py-1.5 bg-lapis-700 text-white text-xs font-bold">{open === s.id ? tr("Close") : s.status === 'reviewed' ? tr("Edit feedback") : tr("Give feedback")}</button>
             {open === s.id && <ReviewForm s={s} cfg={cfg} onDone={done} />}
           </li>
         ))}
-        {listQ.isSuccess && listQ.data.length === 0 && <li className="bg-white border-t-2 border-lapis-700 p-5 text-slate-600">{status === 'pending' ? 'Nothing is waiting for you.' : 'No answered recitations yet.'}</li>}
+        {listQ.isSuccess && listQ.data.length === 0 && <li className="bg-white border-t-2 border-lapis-700 p-5 text-slate-600">{status === 'pending' ? tr("Nothing is waiting for you.") : tr("No answered recitations yet.")}</li>}
       </ul>
     </div>
   );

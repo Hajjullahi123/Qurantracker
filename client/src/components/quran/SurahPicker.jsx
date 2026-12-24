@@ -1,5 +1,6 @@
 import React from 'react';
 import { SURAHS, surahInfo, juzOf } from '../../utils/quranData';
+import { t } from '../../i18n';
 
 // Surah + ayah range picker. Keeps ayah numbers inside the real surah length and works out the juz.
 // value: { surahNumber, ayahStart, ayahEnd }   onChange(next) receives the same shape plus { surah, juz }.
@@ -33,29 +34,29 @@ export default function SurahPicker({ value, onChange, compact = false, disabled
         value={n || ''}
         onChange={(e) => emit({ surahNumber: e.target.value ? Number(e.target.value) : '', ayahStart: '', ayahEnd: '' })}
         className={cls}
-        aria-label="Surah"
+        aria-label={t("Surah")}
       >
-        <option value="">{compact ? 'Surah…' : '-- Choose Surah --'}</option>
+        <option value="">{compact ? t("Surah…") : t("-- Choose Surah --")}</option>
         {SURAHS.map(s => <option key={s.n} value={s.n}>{s.n}. {s.en} · {s.ar}</option>)}
       </select>
       <div className="flex items-center gap-2">
         <input
           type="number" inputMode="numeric" min="1" max={info?.ayahs || 286} disabled={disabled || !info}
-          value={value.ayahStart ?? ''} placeholder="From"
+          value={value.ayahStart ?? ''} placeholder={t("From")}
           onChange={(e) => emit({ ayahStart: e.target.value })}
-          className={cls} aria-label="Ayah from"
+          className={cls} aria-label={t("Ayah from")}
         />
         <span className="text-gray-400">–</span>
         <input
           type="number" inputMode="numeric" min="1" max={info?.ayahs || 286} disabled={disabled || !info}
-          value={value.ayahEnd ?? ''} placeholder={info ? `To (of ${info.ayahs})` : 'To'}
+          value={value.ayahEnd ?? ''} placeholder={info ? `To (of ${info.ayahs})` : t("To")}
           onChange={(e) => emit({ ayahEnd: e.target.value })}
-          className={cls} aria-label="Ayah to"
+          className={cls} aria-label={t("Ayah to")}
         />
       </div>
       {!compact && info && (
         <p className="text-xs text-slate-500 max-w-none text-left">
-          {info.en} has {info.ayahs} ayahs{value.juz ? ` · Juz ${value.juz}` : ''}
+          {t('{name} has {n} ayahs', { name: info.en, n: info.ayahs })}{value.juz ? ` · ${t('Juz')} ${value.juz}` : ''}
         </p>
       )}
     </div>

@@ -12,6 +12,8 @@ import LoginAdvertSection from '../components/LoginAdvertSection';
 import { apiCall } from '../api';
 import { API_BASE_URL } from '../config';
 import { FiFacebook, FiInstagram, FiMessageCircle, FiGlobe, FiMail } from 'react-icons/fi';
+import { t as tr } from '../i18n';
+import LanguageToggle from '../components/LanguageToggle';
 
 // On the shared platform address the app remembers the last school used on this phone.
 const PLATFORM_HOSTS = [...BRAND.platformHosts, 'localhost', '127.0.0.1'];
@@ -269,6 +271,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      <div className="absolute top-3 end-3 z-50"><LanguageToggle /></div>
       <div className="flex-1 flex flex-col md:flex-row overflow-x-clip relative">
       {/* Left side: the cover. Lapis ink, a gold rule, and what the app is for. */}
       <div className="hidden md:flex md:w-1/2 lg:w-3/5 relative flex-col justify-between p-10 lg:p-16 text-white overflow-hidden bg-lapis-800 border-r-[3px] border-gold-400"
@@ -280,21 +283,16 @@ const Login = () => {
               : <Mark size={56} />}
             <div>
               <h1 className="m-0 text-left font-heading text-2xl lg:text-3xl text-white font-medium leading-tight" style={{ color: '#ffffff' }}>
-                {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName ? schoolSettings.schoolName : 'Hirzul Amani'}
+                {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName ? schoolSettings.schoolName : tr("Hirzul Amani")}
               </h1>
-              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName && <p className="max-w-none text-left m-0 text-[10.5px] font-bold tracking-[.24em] uppercase text-gold-400">Hirzul Amani</p>}
+              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName && <p className="max-w-none text-left m-0 text-[10.5px] font-bold tracking-[.24em] uppercase text-gold-400">{tr("Hirzul Amani")}</p>}
             </div>
           </div>
 
           <div className="max-w-xl">
-            <h2 className="font-heading font-medium text-5xl lg:text-6xl xl:text-7xl leading-[1.05] tracking-tight text-white mb-8">
-              Memorise.<br />
-              <span className="text-gold-400 italic">Revise.</span><br />
-              Recite.
-            </h2>
-            <p className="text-lapis-200 text-lg mb-12 leading-relaxed max-w-lg text-left">
-              Follow every lesson, every revision and every recitation, from the first ayah to the last, for each student, class and school.
-            </p>
+            <h2 className="font-heading font-medium text-5xl lg:text-6xl xl:text-7xl leading-[1.05] tracking-tight text-white mb-8">{tr("Memorise.")}<br />
+              <span className="text-gold-400 italic">{tr("Revise.")}</span><br />{tr("Recite.")}</h2>
+            <p className="text-lapis-200 text-lg mb-12 leading-relaxed max-w-lg text-left">{tr("Follow every lesson, every revision and every recitation, from the first ayah to the last, for each student, class and school.")}</p>
 
             <ol className="list-none p-0 m-0 max-w-lg border-t border-lapis-600">
               {[
@@ -314,17 +312,15 @@ const Login = () => {
         {/* Help card: shown only when the platform owner has set a contact link in the platform settings */}
         {globalSettings?.whatsappUrl && (
           <div className="relative z-10 border border-lapis-600 p-6 mt-auto">
-            <p className="text-white text-lg font-bold mb-2">Need help?</p>
-            <p className="text-lapis-200 text-sm mb-4 text-left max-w-none">Questions about setting up your school or signing in? Send us a message.</p>
+            <p className="text-white text-lg font-bold mb-2">{tr("Need help?")}</p>
+            <p className="text-lapis-200 text-sm mb-4 text-left max-w-none">{tr("Questions about setting up your school or signing in? Send us a message.")}</p>
             <a
               href={globalSettings.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-2.5 rounded-full font-bold text-sm transform transition-all hover:scale-105 active:scale-95 shadow-lg"
             >
-              <FiMessageCircle className="w-5 h-5" />
-              Message us on WhatsApp
-            </a>
+              <FiMessageCircle className="w-5 h-5" />{tr("Message us on WhatsApp")}</a>
           </div>
         )}
       </div>
@@ -338,13 +334,13 @@ const Login = () => {
               ? <img src={schoolSettings.logoUrl} alt="" className="w-12 h-12 object-contain bg-white p-1 shrink-0" />
               : <Mark size={48} />}
             <div className="min-w-0 text-left">
-              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName && <p className="max-w-none text-left m-0 text-[10.5px] font-bold uppercase tracking-[.22em] text-gold-400">Hirzul Amani</p>}
+              {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName && <p className="max-w-none text-left m-0 text-[10.5px] font-bold uppercase tracking-[.22em] text-gold-400">{tr("Hirzul Amani")}</p>}
               <p className="max-w-none text-left m-0 font-heading text-2xl leading-tight truncate" style={{ color: '#ffffff' }}>
-                {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName ? schoolSettings.schoolName : 'Hirzul Amani'}
+                {schoolSettings?.schoolId !== 'global-superadmin' && schoolSettings?.schoolName ? schoolSettings.schoolName : tr("Hirzul Amani")}
               </p>
             </div>
           </div>
-          <p className="relative mt-4 max-w-none text-left m-0 font-heading text-lg text-lapis-100">Memorise. <span className="text-gold-400 italic">Revise.</span> Recite.</p>
+          <p className="relative mt-4 max-w-none text-left m-0 font-heading text-lg text-lapis-100">{tr("Memorise.")}{" "}<span className="text-gold-400 italic">{tr("Revise.")}</span>{" "}{tr("Recite.")}</p>
         </div>
 
         <div className="hidden md:block absolute top-6 right-6 z-20">
@@ -354,21 +350,18 @@ const Login = () => {
         <div className="flex-1 flex items-center justify-center md:p-8 px-4 pb-8 -mt-10 md:mt-0">
         <div className="w-full max-w-md bg-white md:bg-transparent rounded-3xl md:rounded-none shadow-xl md:shadow-none border border-slate-100 md:border-0 p-6 md:p-0 relative z-10">
           <div className="mb-6 md:mb-10 text-center md:text-left">
-            <h3 className="font-heading font-medium text-3xl md:text-4xl text-lapis-800 mb-1 md:mb-2 text-center md:text-left">Sign in</h3>
-            <p className="text-slate-600 font-medium max-w-none text-center md:text-left">Enter your username and password to continue.</p>
+            <h3 className="font-heading font-medium text-3xl md:text-4xl text-lapis-800 mb-1 md:mb-2 text-center md:text-left">{tr("Sign in")}</h3>
+            <p className="text-slate-600 font-medium max-w-none text-center md:text-left">{tr("Enter your username and password to continue.")}</p>
             {!urlSlug && schoolSlug && PLATFORM_HOSTS.includes(window.location.hostname) && schoolSettings?.schoolId && schoolSettings.schoolId !== 'global-superadmin' && (
-              <p className="mt-2 text-sm text-gray-500">
-                Signing in to <span className="font-bold text-gray-800">{schoolSettings.schoolName}</span>.{' '}
-                <button type="button" onClick={switchSchool} className="font-black text-primary hover:underline">
-                  Not your school? Switch school
-                </button>
+              <p className="mt-2 text-sm text-gray-500">{tr("Signing in to")}{" "}<span className="font-bold text-gray-800">{schoolSettings.schoolName}</span>.{' '}
+                <button type="button" onClick={switchSchool} className="font-black text-primary hover:underline">{tr("Not your school? Switch school")}</button>
               </p>
             )}
             {/* Server warm-up status — informational only, never blocks login */}
             {warmingUp && (
               <div className="mt-3 flex items-center gap-2 text-amber-600 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
                 <div className="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
-                <span className="text-xs font-bold">Warming up server in background — you can still log in now.</span>
+                <span className="text-xs font-bold">{tr("Warming up server in background — you can still log in now.")}</span>
               </div>
             )}
           </div>
@@ -384,7 +377,7 @@ const Login = () => {
             <div className="space-y-4">
               {step === 1 && (
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-2">Username / Admission No / Email</label>
+                  <label className="block text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-2">{tr("Username / Admission No / Email")}</label>
                   <div className="flex items-stretch gap-2">
                   <div className="relative group flex-1 min-w-0">
                     <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 group-focus-within:text-primary transition-colors">
@@ -398,7 +391,7 @@ const Login = () => {
                       required
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="Enter ID or Email"
+                      placeholder={tr("Enter ID or Email")}
                       className="block w-full pl-10 pr-4 py-4 bg-white border border-gray-200 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary transition-all font-medium"
                     />
                   </div>
@@ -410,7 +403,7 @@ const Login = () => {
 
               {step === 2 && (
                 <div className="space-y-3">
-                  <label className="block text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-2">Select Your School</label>
+                  <label className="block text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-2">{tr("Select Your School")}</label>
                   <div className="grid grid-cols-1 gap-3">
                     {matchedSchools.map(school => (
                       <button
@@ -443,8 +436,7 @@ const Login = () => {
                     ))}
                   </div>
                   <button onClick={resetFlow} type="button" className="text-xs font-bold text-gray-400 hover:text-primary mt-2 flex items-center gap-1">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" /></svg> Use a different ID
-                  </button>
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" /></svg>{" "}{tr("Use a different ID")}</button>
                 </div>
               )}
 
@@ -470,16 +462,14 @@ const Login = () => {
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest leading-none mb-1">Logging into</p>
+                        <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest leading-none mb-1">{tr("Logging into")}</p>
                         <h4 className="font-bold text-gray-900 truncate">{selectedSchool?.name}</h4>
                       </div>
                       <button
                         type="button"
                         onClick={resetFlow}
                         className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-lg hover:bg-emerald-200 transition-colors"
-                      >
-                        Change
-                      </button>
+                      >{tr("Change")}</button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-4 p-4 bg-purple-50 rounded-2xl border border-purple-100 relative group">
@@ -489,25 +479,22 @@ const Login = () => {
                         </svg>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[9px] font-black text-purple-600 uppercase tracking-widest leading-none mb-1">Global Access</p>
-                        <h4 className="font-bold text-gray-900">System Administrator</h4>
+                        <p className="text-[9px] font-black text-purple-600 uppercase tracking-widest leading-none mb-1">{tr("Global Access")}</p>
+                        <h4 className="font-bold text-gray-900">{tr("System Administrator")}</h4>
                       </div>
                       <button
                         type="button"
                         onClick={resetFlow}
                         className="text-[10px] font-bold text-purple-700 bg-purple-100 px-3 py-1.5 rounded-lg hover:bg-purple-200 transition-colors"
-                      >
-                        Change
-                      </button>
+                      >{tr("Change")}</button>
                     </div>
                   )}
 
-                  <p className="text-sm text-gray-500">
-                    Signing in as <span className="font-bold text-gray-800 break-all">{username.trim()}</span>
+                  <p className="text-sm text-gray-500">{tr("Signing in as")}{" "}<span className="font-bold text-gray-800 break-all">{username.trim()}</span>
                   </p>
 
                   <div>
-                    <label className="block text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-2">Secret Password</label>
+                    <label className="block text-xs font-black uppercase tracking-[0.2em] text-gray-500 mb-2">{tr("Secret Password")}</label>
                     <div className="relative group">
                       <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 group-focus-within:text-primary transition-colors">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
@@ -537,7 +524,7 @@ const Login = () => {
                       </button>
                     </div>
                     {capsLock && (
-                      <p className="mt-2 text-xs font-bold text-amber-600" role="alert">Caps Lock is on. Passwords are case-sensitive.</p>
+                      <p className="mt-2 text-xs font-bold text-amber-600" role="alert">{tr("Caps Lock is on. Passwords are case-sensitive.")}</p>
                     )}
                   </div>
                 </div>
@@ -557,12 +544,12 @@ const Login = () => {
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                     <span>
                       {slowLoading
-                        ? step === 1 ? 'Searching...' : 'Verifying...'
-                        : step === 1 ? 'Identifying...' : 'Authenticating...'}
+                        ? step === 1 ? tr("Searching...") : tr("Verifying...")
+                        : step === 1 ? tr("Identifying...") : tr("Authenticating...")}
                     </span>
                   </div>
                 ) : (
-                  step === 1 ? 'Identify Account' : 'Access Your Portal'
+                  step === 1 ? tr("Identify Account") : tr("Access Your Portal")
                 )}
               </button>
             )}
@@ -574,15 +561,13 @@ const Login = () => {
                   onClick={() => setShowHelp(v => !v)}
                   aria-expanded={showHelp}
                   className="text-sm font-black text-primary hover:text-accent transition-colors"
-                >
-                  Forgot your password or can't log in?
-                </button>
+                >{tr("Forgot your password or can't log in?")}</button>
                 {showHelp && (
                   <div className="mt-3 bg-white border border-gray-200 rounded-2xl p-4 text-sm text-gray-600 leading-relaxed">
-                    <p>Passwords are reset by your school. Ask the school office to reset yours and give you a new login slip, then sign in again.</p>
+                    <p>{tr("Passwords are reset by your school. Ask the school office to reset yours and give you a new login slip, then sign in again.")}</p>
                     {step === 3 && selectedSchool ? (
                       resetSent ? (
-                        <p className="mt-3 font-bold text-emerald-700">Request sent. The school office will reset your password and give you the new one. Then come back and sign in with it.</p>
+                        <p className="mt-3 font-bold text-emerald-700">{tr("Request sent. The school office will reset your password and give you the new one. Then come back and sign in with it.")}</p>
                       ) : (
                         <div className="mt-3">
                           <button
@@ -591,21 +576,21 @@ const Login = () => {
                             disabled={resetSending}
                             className="px-4 py-2 bg-gray-900 text-white rounded-xl text-sm font-bold hover:bg-primary transition-colors disabled:opacity-60"
                           >
-                            {resetSending ? 'Sending...' : 'Ask the school to reset my password'}
+                            {resetSending ? tr("Sending...") : tr("Ask the school to reset my password")}
                           </button>
                           {resetError && <p className="mt-2 text-xs font-bold text-red-600" role="alert">{resetError}</p>}
                         </div>
                       )
                     ) : (
-                      <p className="mt-2 text-xs text-gray-500">Enter your ID and press Identify Account first. You can then send a reset request to your school from the next screen.</p>
+                      <p className="mt-2 text-xs text-gray-500">{tr("Enter your ID and press Identify Account first. You can then send a reset request to your school from the next screen.")}</p>
                     )}
                     {schoolSettings?.schoolId !== 'global-superadmin' && (schoolSettings?.schoolPhone || schoolSettings?.schoolEmail) && (
                       <p className="mt-2 font-bold text-gray-700">
                         {schoolSettings?.schoolPhone && (
-                          <a href={`tel:${schoolSettings.schoolPhone}`} className="text-primary hover:underline mr-4">Call {schoolSettings.schoolPhone}</a>
+                          <a href={`tel:${schoolSettings.schoolPhone}`} className="text-primary hover:underline mr-4">{tr("Call")}{" "}{schoolSettings.schoolPhone}</a>
                         )}
                         {schoolSettings?.schoolEmail && (
-                          <a href={`mailto:${schoolSettings.schoolEmail}`} className="text-primary hover:underline">Email the school</a>
+                          <a href={`mailto:${schoolSettings.schoolEmail}`} className="text-primary hover:underline">{tr("Email the school")}</a>
                         )}
                       </p>
                     )}
@@ -619,15 +604,15 @@ const Login = () => {
           {/* Quick links for visitors without an account (only when we know which school this is) */}
           {schoolSlug && schoolSettings?.schoolId !== 'global-superadmin' && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-bold">
-              <Link to={`/${schoolSlug}`} className="text-gray-600 hover:text-primary transition-colors">School website</Link>
-              <Link to={`/${schoolSlug}/admissions`} className="text-gray-600 hover:text-primary transition-colors">Apply for admission</Link>
-              <Link to={`/${schoolSlug}/contact`} className="text-gray-600 hover:text-primary transition-colors">Contact the school</Link>
+              <Link to={`/${schoolSlug}`} className="text-gray-600 hover:text-primary transition-colors">{tr("School website")}</Link>
+              <Link to={`/${schoolSlug}/admissions`} className="text-gray-600 hover:text-primary transition-colors">{tr("Apply for admission")}</Link>
+              <Link to={`/${schoolSlug}/contact`} className="text-gray-600 hover:text-primary transition-colors">{tr("Contact the school")}</Link>
             </div>
           )}
 
           <div className="mt-4 flex items-center justify-between gap-4">
             <div className="h-[1px] bg-gray-200 flex-1"></div>
-            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">or explore</span>
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{tr("or explore")}</span>
             <div className="h-[1px] bg-gray-200 flex-1"></div>
           </div>
 
@@ -639,9 +624,7 @@ const Login = () => {
             disabled={loading}
             className="w-full mt-4 py-4 bg-white text-gray-900 border-2 border-gray-100 rounded-2xl font-black shadow-sm transform transition-all hover:border-primary hover:text-primary active:scale-[0.98] flex items-center justify-center gap-3 group"
           >
-            <FiGlobe className="group-hover:animate-spin-slow" />
-            Try Live Demo (No Login Required)
-          </button>
+            <FiGlobe className="group-hover:animate-spin-slow" />{tr("Try Live Demo (No Login Required)")}</button>
           )}
 
           <div className="mt-4">
@@ -649,9 +632,9 @@ const Login = () => {
           </div>
 
           <div className="mt-12 text-center">
-            <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Secure Sign-in</p>
+            <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">{tr("Secure Sign-in")}</p>
             <div className="flex justify-center gap-6 text-gray-300">
-              <span className="flex items-center gap-1 text-[10px] font-bold"><svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg> SSL PROTECTED</span>
+              <span className="flex items-center gap-1 text-[10px] font-bold"><svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>{" "}{tr("SSL PROTECTED")}</span>
             </div>
           </div>
         </div>
@@ -659,7 +642,7 @@ const Login = () => {
 
         {/* Footer: what you can follow here, how to reach us */}
         <div className="px-6 md:px-10 pb-24 pt-2">
-          <p className="m-0 max-w-none text-left text-[11px] font-bold uppercase tracking-[.22em] text-gold-700 mb-3">Inside your account</p>
+          <p className="m-0 max-w-none text-left text-[11px] font-bold uppercase tracking-[.22em] text-gold-700 mb-3">{tr("Inside your account")}</p>
           <ul className="list-none p-0 m-0 border-t-2 border-lapis-700">
             {[
               { t: 'Results', d: 'Report cards and progress', n: '01' },
@@ -678,10 +661,10 @@ const Login = () => {
           </ul>
 
           <div className="mt-6 bg-lapis-800 text-white border-t-[3px] border-gold-400 p-5 text-left">
-            <p className="m-0 max-w-none text-left font-heading text-xl leading-tight">Need help?</p>
+            <p className="m-0 max-w-none text-left font-heading text-xl leading-tight">{tr("Need help?")}</p>
             <div className="mt-3 space-y-2 text-sm">
               <a href={CONTACT.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 text-white hover:text-gold-400 transition-colors">
-                <FaWhatsapp className="w-4 h-4 text-[#25D366] shrink-0" /> WhatsApp {CONTACT.whatsappDisplay}
+                <FaWhatsapp className="w-4 h-4 text-[#25D366] shrink-0" />{" "}{tr("WhatsApp")}{" "}{CONTACT.whatsappDisplay}
               </a>
               <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2.5 text-white hover:text-gold-400 transition-colors break-all">
                 <FiMail className="w-4 h-4 text-gold-400 shrink-0" /> {CONTACT.email}
@@ -689,8 +672,7 @@ const Login = () => {
             </div>
           </div>
 
-          <p className="mt-6 mb-0 max-w-none text-center text-[11px] uppercase tracking-[.18em] text-slate-500">
-            Powered by <span className="font-bold text-lapis-700">EduTech</span>
+          <p className="mt-6 mb-0 max-w-none text-center text-[11px] uppercase tracking-[.18em] text-slate-500">{tr("Powered by")}{" "}<span className="font-bold text-lapis-700">{tr("EduTech")}</span>
           </p>
         </div>
       </div>

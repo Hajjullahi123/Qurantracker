@@ -1,6 +1,7 @@
 import React from 'react';
 import { usePWA } from '../context/PWAContext';
 import { FiDownload, FiSmartphone, FiCheckCircle } from 'react-icons/fi';
+import { t } from '../i18n';
 
 const PWAInstallButton = ({ className = "", variant = "button", showText = true }) => {
   const { isInstalled, installApp } = usePWA();
@@ -14,7 +15,7 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
             ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
             : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60'
         } ${className}`}
-        title={isInstalled ? "Hirzul Amani App Installed ✓ - Tap for Info" : "Install Hirzul Amani App for offline access & speed"}
+        title={isInstalled ? t("Hirzul Amani App Installed ✓ - Tap for Info") : t("Install Hirzul Amani App for offline access & speed")}
       >
         <div className="relative flex items-center justify-center">
           {isInstalled ? (
@@ -31,7 +32,7 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
         </div>
         {showText && (
           <span className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 hidden sm:inline">
-            {isInstalled ? 'App Installed ✓' : 'Install App'}
+            {isInstalled ? t("App Installed ✓") : t("Install App")}
           </span>
         )}
       </button>
@@ -54,7 +55,7 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
       >
         {isInstalled ? <FiCheckCircle className="w-5 h-5" /> : <FiDownload className="w-5 h-5" />}
         <span className="text-[10px] font-black uppercase tracking-wider leading-tight text-center">
-          {isInstalled ? 'Installed' : 'Install App'}
+          {isInstalled ? 'Installed' : t("Install App")}
         </span>
       </button>
     );
@@ -71,7 +72,7 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
         } ${className}`}
       >
         {isInstalled ? <FiCheckCircle className="w-3.5 h-3.5" /> : <FiDownload className="w-3.5 h-3.5 animate-bounce" />}
-        <span>{isInstalled ? 'App Installed ✓' : 'Install App'}</span>
+        <span>{isInstalled ? t("App Installed ✓") : t("Install App")}</span>
       </button>
     );
   }
@@ -85,12 +86,12 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
           </div>
           <div>
             <h4 className="font-bold text-white text-sm">
-              {isInstalled ? 'Hirzul Amani App Installed ✓' : 'Install Hirzul Amani Mobile App'}
+              {isInstalled ? t("Hirzul Amani App Installed ✓") : t("Install Hirzul Amani Mobile App")}
             </h4>
             <p className="text-xs text-gray-300">
               {isInstalled
-                ? 'App is installed on your device. Launch from home screen anytime.'
-                : 'Get faster load times, offline access & full screen mode.'}
+                ? t("App is installed on your device. Launch from home screen anytime.")
+                : t("Get faster load times, offline access & full screen mode.")}
             </p>
           </div>
         </div>
@@ -101,7 +102,7 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
           }`}
         >
           {isInstalled ? <FiCheckCircle className="w-4 h-4" /> : <FiDownload className="w-4 h-4" />}
-          <span>{isInstalled ? 'App Installed ✓' : 'Install Now'}</span>
+          <span>{isInstalled ? t("App Installed ✓") : t("Install Now")}</span>
         </button>
       </div>
     );
@@ -126,10 +127,10 @@ const PWAInstallButton = ({ className = "", variant = "button", showText = true 
       
       <div className="text-left">
         <span className="block text-[10px] font-black uppercase tracking-[0.2em] opacity-80 leading-none mb-1">
-          {isInstalled ? 'Installed on Device' : 'Mobile & Desktop App'}
+          {isInstalled ? t("Installed on Device") : t("Mobile & Desktop App")}
         </span>
         <span className="text-base font-bold">
-          {isInstalled ? 'Hirzul Amani App Installed ✓' : 'Install Hirzul Amani App'}
+          {isInstalled ? t("Hirzul Amani App Installed ✓") : t("Install Hirzul Amani App")}
         </span>
       </div>
     </button>

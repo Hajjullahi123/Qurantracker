@@ -4,13 +4,14 @@ import { api } from '../../api';
 import { toast } from '../../utils/toast';
 import SurahPicker from '../../components/quran/SurahPicker';
 import { formatDateVerbose } from '../../utils/formatters';
+import { t as tr } from '../../i18n';
 
 const KINDS = [['sabaq', 'New lesson'], ['sabqi', 'Recent revision'], ['manzil', 'Old revision'], ['tajweed', 'Tajweed'], ['other', 'Other']];
 const KIND_LABEL = Object.fromEntries(KINDS);
 const inDays = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const blank = () => ({ kind: 'sabaq', surahNumber: '', ayahStart: '', ayahEnd: '', juz: '', pages: '', instructions: '', dueDate: inDays(1), studentId: '' });
 const inputCls = 'w-full border border-slate-200 rounded-xl px-3 py-2 bg-white';
-const lbl = t => <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{t}</span>;
+const lbl = t => <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{tr(t)}</span>;
 const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
 const QuranHomework = () => {
@@ -48,8 +49,8 @@ const QuranHomework = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-slate-900 text-left mb-0">Qur'an Homework</h1>
-        <p className="text-sm text-slate-500 max-w-none text-left">Set the next lesson or revision for a class or one student. Students and parents see it in their Qur'an page.</p>
+        <h1 className="text-2xl font-black text-slate-900 text-left mb-0">{tr("Qur'an Homework")}</h1>
+        <p className="text-sm text-slate-500 max-w-none text-left">{tr("Set the next lesson or revision for a class or one student. Students and parents see it in their Qur'an page.")}</p>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
@@ -59,12 +60,12 @@ const QuranHomework = () => {
           </select>
         </label>
       </div>
-      {classesQ.data?.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500"><p className="max-w-none text-center">No classes are linked to you in the Qur'an tracker yet.</p></div>}
+      {classesQ.data?.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500"><p className="max-w-none text-center">{tr("No classes are linked to you in the Qur'an tracker yet.")}</p></div>}
 
       {classId && (
         <form onSubmit={save} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-4">
           <div className="flex flex-wrap gap-2">
-            {KINDS.map(([k, l]) => <button type="button" key={k} onClick={() => setForm({ ...form, kind: k })} className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${form.kind === k ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200'}`}>{l}</button>)}
+            {KINDS.map(([k, l]) => <button type="button" key={k} onClick={() => setForm({ ...form, kind: k })} className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${form.kind === k ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200'}`}>{tr(l)}</button>)}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>{lbl('Surah and ayahs')}<SurahPicker value={form} onChange={next => setForm({ ...form, ...next })} /></div>
@@ -77,15 +78,15 @@ const QuranHomework = () => {
                 <label className="block">{lbl('Due')}<input type="date" required value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} className={inputCls} /></label>
                 <label className="block">{lbl('For')}
                   <select value={form.studentId} onChange={e => setForm({ ...form, studentId: e.target.value })} className={inputCls}>
-                    <option value="">Whole class</option>
+                    <option value="">{tr("Whole class")}</option>
                     {(studentsQ.data || []).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </label>
               </div>
             </div>
           </div>
-          <label className="block">{lbl('Note (optional)')}<input maxLength={500} value={form.instructions} onChange={e => setForm({ ...form, instructions: e.target.value })} placeholder="e.g. Recite to a parent twice a day" className={inputCls} /></label>
-          <button disabled={busy} className="px-6 py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">{busy ? 'Saving…' : 'Set homework'}</button>
+          <label className="block">{lbl('Note (optional)')}<input maxLength={500} value={form.instructions} onChange={e => setForm({ ...form, instructions: e.target.value })} placeholder={tr("e.g. Recite to a parent twice a day")} className={inputCls} /></label>
+          <button disabled={busy} className="px-6 py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-50">{busy ? tr("Saving…") : tr("Set homework")}</button>
         </form>
       )}
 
@@ -97,16 +98,16 @@ const QuranHomework = () => {
             <div key={h.id} className={`bg-white rounded-2xl border shadow-sm p-4 flex items-center justify-between gap-3 flex-wrap ${h.status === 'open' ? 'border-slate-100' : 'border-slate-100 opacity-60'}`}>
               <div className="min-w-0">
                 <div className="font-black text-slate-900 text-left">{h.summary}</div>
-                <div className="text-xs text-slate-500 text-left">{KIND_LABEL[h.kind]} · {h.studentName ? `For ${h.studentName}` : 'Whole class'} · <span className={late ? 'text-rose-600 font-bold' : ''}>due {formatDateVerbose(h.dueDate)}</span>{h.status !== 'open' ? ` · ${h.status}` : ''}</div>
+                <div className="text-xs text-slate-500 text-left">{tr(KIND_LABEL[h.kind])} · {h.studentName ? tr('For {name}', { name: h.studentName }) : tr("Whole class")} · <span className={late ? 'text-rose-600 font-bold' : ''}>{tr("due")}{" "}{formatDateVerbose(h.dueDate)}</span>{h.status !== 'open' ? ` · ${h.status}` : ''}</div>
               </div>
               <div className="flex gap-3 text-xs font-bold">
-                {h.status === 'open' ? <button onClick={() => setStatus(h.id, 'done')} className="text-emerald-700 hover:underline">Mark done</button> : <button onClick={() => setStatus(h.id, 'open')} className="text-slate-600 hover:underline">Reopen</button>}
-                <button onClick={() => remove(h.id)} className="text-rose-600 hover:underline">Delete</button>
+                {h.status === 'open' ? <button onClick={() => setStatus(h.id, 'done')} className="text-emerald-700 hover:underline">{tr("Mark done")}</button> : <button onClick={() => setStatus(h.id, 'open')} className="text-slate-600 hover:underline">{tr("Reopen")}</button>}
+                <button onClick={() => remove(h.id)} className="text-rose-600 hover:underline">{tr("Delete")}</button>
               </div>
             </div>
           );
         })}
-        {listQ.data && items.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500"><p className="max-w-none text-center">No homework set for this class yet.</p></div>}
+        {listQ.data && items.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500"><p className="max-w-none text-center">{tr("No homework set for this class yet.")}</p></div>}
       </div>
     </div>
   );

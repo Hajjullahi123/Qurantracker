@@ -12,6 +12,7 @@ import RecitationPlayer from '../../components/quran/RecitationPlayer';
 import SurahName from '../../components/quran/SurahName';
 import { hijriDate } from '../../utils/hijri';
 import TajweedChips from '../../components/quran/TajweedChips';
+import { t as tr } from '../../i18n';
 
 const QuranProgress = () => {
   const { user } = useAuth();
@@ -153,8 +154,8 @@ const QuranProgress = () => {
       {/* Header */}
       <div className="bg-gradient-to-br from-[#064e3b] to-[#065f46] text-white rounded-[32px] p-8 shadow-2xl relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="relative z-10">
-          <h1 className="text-3xl font-black mb-2 tracking-tight italic">Spiritual Journey</h1>
-          <p className="text-emerald-100/70 font-medium">Monitoring your Qur'an memorization and revision path</p>
+          <h1 className="text-3xl font-black mb-2 tracking-tight italic">{tr("Spiritual Journey")}</h1>
+          <p className="text-emerald-100/70 font-medium">{tr("Monitoring your Qur'an memorization and revision path")}</p>
         </div>
         <div className="flex gap-3 relative z-10 w-full md:w-auto">
           <button 
@@ -163,9 +164,7 @@ const QuranProgress = () => {
                setShowPrintModal(true);
              }}
              className="flex-1 md:flex-none px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95"
-          >
-            🖨️ Generate Report
-          </button>
+          >{tr("🖨️ Generate Report")}</button>
         </div>
         <div className="absolute top-0 right-0 -m-8 opacity-10">
           <svg className="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/></svg>
@@ -183,10 +182,10 @@ const QuranProgress = () => {
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
             </div>
             <div>
-              <p className="text-sm font-black text-rose-900 uppercase tracking-tight">System Notification</p>
+              <p className="text-sm font-black text-rose-900 uppercase tracking-tight">{tr("System Notification")}</p>
               <p className="text-xs font-bold text-rose-600 mt-0.5">{error}</p>
               {error.toLowerCase().includes('premium') && (
-                <p className="text-[10px] text-rose-400 mt-2 font-black uppercase tracking-widest bg-white w-fit px-3 py-1 rounded-full border border-rose-100">Contact Admin for Premium Access</p>
+                <p className="text-[10px] text-rose-400 mt-2 font-black uppercase tracking-widest bg-white w-fit px-3 py-1 rounded-full border border-rose-100">{tr("Contact Admin for Premium Access")}</p>
               )}
             </div>
           </div>
@@ -195,35 +194,35 @@ const QuranProgress = () => {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 sm:p-6 rounded-[24px] shadow-sm border border-gray-100 flex flex-col justify-between">
-          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">Total Sessions</span>
+          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">{tr("Total Sessions")}</span>
           <div>
             <p className="text-xl sm:text-3xl font-black text-slate-900">{stats.totalRecords}</p>
-            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">Entries</p>
+            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">{tr("Entries")}</p>
           </div>
         </div>
         <div className="bg-white p-4 sm:p-6 rounded-[24px] shadow-sm border border-gray-100 flex flex-col justify-between">
-          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">Weekly Activity</span>
+          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">{tr("Weekly Activity")}</span>
           <div>
             <p className="text-xl sm:text-3xl font-black text-emerald-600">{stats.thisWeek}</p>
-            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">Sessions</p>
+            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">{tr("Sessions")}</p>
           </div>
         </div>
         <div className="bg-white p-4 sm:p-6 rounded-[24px] shadow-sm border border-gray-100 flex flex-col justify-between">
-          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">Monthly Growth</span>
+          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">{tr("Monthly Growth")}</span>
           <div>
             <p className="text-xl sm:text-3xl font-black text-blue-600">{stats.thisMonth}</p>
-            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">Wins</p>
+            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">{tr("Wins")}</p>
           </div>
         </div>
         <div className="bg-white p-4 sm:p-6 rounded-[24px] shadow-sm border border-gray-100 flex flex-col justify-between">
-          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">Average Rank</span>
+          <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight mb-2">{tr("Average Rank")}</span>
           <div>
             <p className={`text-lg sm:text-2xl font-black ${
               stats.averageStatus === 'Excellent' ? 'text-emerald-500' :
               stats.averageStatus === 'Good' ? 'text-blue-500' :
               stats.averageStatus === 'Fair' ? 'text-amber-500' : 'text-rose-500'
             }`}>{stats.averageStatus}</p>
-            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">Status</p>
+            <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider">{tr("Status")}</p>
           </div>
         </div>
       </div>
@@ -232,9 +231,7 @@ const QuranProgress = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 p-8">
-            <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
-              Learning Goals
-            </h2>
+            <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">{tr("Learning Goals")}</h2>
             {targets.length > 0 ? (
               <div className="space-y-6">
                 {targets.map(target => (
@@ -244,7 +241,7 @@ const QuranProgress = () => {
                       <span className="text-[9px] font-bold opacity-60">{formatDateVerbose(target.endDate)}</span>
                     </div>
                     <h3 className="text-lg font-bold mb-4">
-                      {target.surahStart || `Juz ${target.juzStart}`} to {target.surahEnd || 'End'}
+                      {target.surahStart || `Juz ${target.juzStart}`}{" "}{tr("to")}{" "}{target.surahEnd || tr("End")}
                       {target.subject && (
                         <span className="ml-2 px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded text-[9px] uppercase font-black">
                           {target.subject.name}
@@ -253,7 +250,7 @@ const QuranProgress = () => {
                     </h3>
                     <div className="space-y-4">
                       <div className="flex justify-between text-[10px] font-black uppercase opacity-60">
-                         <span>Progress</span>
+                         <span>{tr("Progress")}</span>
                          <span>{getTargetProgress(target)}%</span>
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
@@ -269,7 +266,7 @@ const QuranProgress = () => {
               </div>
             ) : (
               <div className="text-center py-12 bg-gray-50 rounded-[24px] border-2 border-dashed border-gray-200">
-                <p className="text-gray-400 font-medium">No class targets set.</p>
+                <p className="text-gray-400 font-medium">{tr("No class targets set.")}</p>
               </div>
             )}
           </div>
@@ -277,12 +274,10 @@ const QuranProgress = () => {
 
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 p-8">
-            <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
-              Timeline History
-            </h2>
+            <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">{tr("Timeline History")}</h2>
             <div className="relative border-l-2 border-slate-100 ml-4 space-y-8 pb-4">
                {records.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 font-medium">No records found.</div>
+                <div className="text-center py-12 text-slate-400 font-medium">{tr("No records found.")}</div>
               ) : (
                 records.map((record) => (
                   <div key={record.id} className="relative pl-8">
@@ -310,11 +305,11 @@ const QuranProgress = () => {
                        </div>
                        <div className="grid grid-cols-2 gap-4 mb-4 text-[11px]">
                          <div className="bg-white p-3 rounded-2xl border border-slate-100">
-                           <p className="font-black text-slate-400 uppercase text-[8px] tracking-widest mb-1">Passage</p>
-                           <p className="font-bold text-slate-700">Verses {record.ayahStart}-{record.ayahEnd || 'End'}</p>
+                           <p className="font-black text-slate-400 uppercase text-[8px] tracking-widest mb-1">{tr("Passage")}</p>
+                           <p className="font-bold text-slate-700">{tr("Verses")}{" "}{record.ayahStart}-{record.ayahEnd || tr("End")}</p>
                          </div>
                          <div className="bg-white p-3 rounded-2xl border border-slate-100">
-                           <p className="font-black text-slate-400 uppercase text-[8px] tracking-widest mb-1">Session Type</p>
+                           <p className="font-black text-slate-400 uppercase text-[8px] tracking-widest mb-1">{tr("Session Type")}</p>
                            <p className="font-bold text-slate-700 capitalize">{record.type}</p>
                          </div>
                        </div>
@@ -322,7 +317,7 @@ const QuranProgress = () => {
                        <TajweedChips csv={record.tajweedTags} />
                        {record.comments && (
                         <div className="bg-white/50 p-4 rounded-2xl border border-dashed border-slate-200">
-                          <p className="text-sm text-slate-600 leading-relaxed"><span className="font-black text-emerald-700 uppercase text-[9px] mr-2">Teacher Note:</span>{record.comments}</p>
+                          <p className="text-sm text-slate-600 leading-relaxed"><span className="font-black text-emerald-700 uppercase text-[9px] mr-2">{tr("Teacher Note:")}</span>{record.comments}</p>
                         </div>
                        )}
                     </div>
@@ -340,7 +335,7 @@ const QuranProgress = () => {
           <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
             <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
               <div>
-                <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight">Generate Official Report</h2>
+                <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight">{tr("Generate Official Report")}</h2>
                 <div className="flex gap-2 mt-2">
                   {['daily', 'weekly', 'monthly'].map(t => (
                     <button
@@ -359,15 +354,11 @@ const QuranProgress = () => {
                 <button 
                   onClick={() => handlePrintAction()}
                   className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2"
-                >
-                  Confirm & Print
-                </button>
+                >{tr("Confirm & Print")}</button>
                 <button 
                   onClick={() => setShowPrintModal(false)}
                   className="p-2.5 bg-gray-100 text-gray-500 rounded-xl hover:bg-gray-200 transition-all"
-                >
-                  Close View
-                </button>
+                >{tr("Close View")}</button>
               </div>
             </div>
             
@@ -376,9 +367,7 @@ const QuranProgress = () => {
               <div className="md:hidden flex items-center justify-center gap-2 py-4 text-emerald-600 font-black text-[10px] uppercase tracking-widest animate-pulse">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-                Pinch or scroll to see whole report
-              </div>
+                </svg>{tr("Pinch or scroll to see whole report")}</div>
 
               <div className="overflow-x-auto pb-12 px-4 flex justify-center no-scrollbar">
                 <div ref={componentRef} className="report-card-scaler origin-top scale-[0.42] xs:scale-[0.55] md:scale-90 lg:scale-100 transition-transform duration-500 shadow-2xl">
@@ -421,7 +410,7 @@ const QuranReportCard = ({ student, records, type, schoolSettings }) => {
           {schoolSettings?.logoUrl && (
             <img
               src={schoolSettings.logoUrl.startsWith('data:') || schoolSettings.logoUrl.startsWith('http') ? schoolSettings.logoUrl : `${API_BASE_URL}${schoolSettings.logoUrl.startsWith('/') ? schoolSettings.logoUrl : '/' + schoolSettings.logoUrl}`}
-              alt="Logo"
+              alt={tr("Logo")}
               className="w-full h-full object-contain"
             />
           )}
@@ -429,15 +418,13 @@ const QuranReportCard = ({ student, records, type, schoolSettings }) => {
 
         <div className="text-center flex flex-col items-center justify-center">
           <h1 className="text-2xl font-black uppercase tracking-wider leading-none text-emerald-900 mb-1" style={{ color: reportColor }}>
-            {schoolSettings?.schoolName || 'SCHOOL NAME'}
+            {schoolSettings?.schoolName || tr("SCHOOL NAME")}
           </h1>
-          <p className="text-xs font-black italic text-gray-800 mb-1 uppercase tracking-normal w-full text-center">{schoolSettings?.schoolMotto || 'Excellence and Dedication'}</p>
-          <p className="text-[9px] font-black text-gray-600 max-w-[500px] leading-tight text-center">{schoolSettings?.address || 'School Address Location'} | TEL: {schoolSettings?.phone || '000'} | Email: {schoolSettings?.email || 'email@school.com'}</p>
+          <p className="text-xs font-black italic text-gray-800 mb-1 uppercase tracking-normal w-full text-center">{schoolSettings?.schoolMotto || tr("Excellence and Dedication")}</p>
+          <p className="text-[9px] font-black text-gray-600 max-w-[500px] leading-tight text-center">{schoolSettings?.address || tr("School Address Location")}{" "}{tr("| TEL:")}{" "}{schoolSettings?.phone || '000'}{" "}{tr("| Email:")}{" "}{schoolSettings?.email || tr("email@school.com")}</p>
 
           <div className="mt-2 border-b-2 inline-block px-4 pb-0" style={{ borderColor: reportColor }}>
-            <h2 className="text-lg font-black uppercase tracking-wider italic">
-              Official Qur'an Progress Report
-            </h2>
+            <h2 className="text-lg font-black uppercase tracking-wider italic">{tr("Official Qur'an Progress Report")}</h2>
           </div>
         </div>
 
@@ -445,9 +432,9 @@ const QuranReportCard = ({ student, records, type, schoolSettings }) => {
           {(() => {
             const photo = student?.user?.photoUrl || student?.photoUrl;
             return photo ? (
-              <img src={photo.startsWith('data:') || photo.startsWith('http') ? photo : `${API_BASE_URL}${photo}`} alt="Student" className="w-full h-full object-cover" />
+              <img src={photo.startsWith('data:') || photo.startsWith('http') ? photo : `${API_BASE_URL}${photo}`} alt={tr("Student")} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-[10px] text-center p-1 font-bold text-gray-300">PHOTO</div>
+              <div className="w-full h-full flex items-center justify-center text-[10px] text-center p-1 font-bold text-gray-300">{tr("PHOTO")}</div>
             );
           })()}
         </div>
@@ -455,33 +442,31 @@ const QuranReportCard = ({ student, records, type, schoolSettings }) => {
 
       <div className="grid grid-cols-2 gap-8 mb-8 bg-slate-50 p-6 rounded-2xl border border-slate-100">
         <div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Student Particulars</p>
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{tr("Student Particulars")}</p>
           <p className="text-xl font-black text-slate-900 uppercase tracking-tight">{student.user.firstName} {student.user.lastName}</p>
           <p className="text-sm font-bold text-emerald-700 uppercase">{student.classModel?.name} {student.classModel?.arm}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Registration No</p>
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{tr("Registration No")}</p>
           <p className="text-xl font-bold italic tracking-tighter">{student.admissionNumber}</p>
-          <p className="text-[10px] font-bold text-slate-500 mt-1 uppercase tracking-widest">{type} review • {formatDateVerbose(new Date())}</p>
+          <p className="text-[10px] font-bold text-slate-500 mt-1 uppercase tracking-widest">{type}{" "}{tr("review •")}{" "}{formatDateVerbose(new Date())}</p>
         </div>
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-sm font-black uppercase tracking-[0.2em] text-emerald-900 mb-4 flex items-center gap-2">
-          Chronological Summary
-          <span className="h-0.5 flex-1 bg-emerald-100"></span>
+        <h3 className="text-sm font-black uppercase tracking-[0.2em] text-emerald-900 mb-4 flex items-center gap-2">{tr("Chronological Summary")}<span className="h-0.5 flex-1 bg-emerald-100"></span>
         </h3>
         
         {filteredRecords.length === 0 ? (
-          <p className="text-center py-12 text-slate-400 italic font-medium">No progress entries recorded for this {type} period.</p>
+          <p className="text-center py-12 text-slate-400 italic font-medium">{tr("No progress entries recorded for this")}{" "}{type}{" "}{tr("period.")}</p>
         ) : (
           <table className="w-full border-collapse border-2 border-black">
             <thead>
               <tr className="bg-emerald-900 text-white text-[10px] font-black uppercase tracking-widest" style={{ backgroundColor: reportColor }}>
-                <th className="p-3 text-left border border-black">Date</th>
-                <th className="p-3 text-left border border-black">Content</th>
-                <th className="p-3 text-left border border-black">Verses</th>
-                <th className="p-3 text-center border border-black">Status</th>
+                <th className="p-3 text-left border border-black">{tr("Date")}</th>
+                <th className="p-3 text-left border border-black">{tr("Content")}</th>
+                <th className="p-3 text-left border border-black">{tr("Verses")}</th>
+                <th className="p-3 text-center border border-black">{tr("Status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 italic">
@@ -517,21 +502,21 @@ const QuranReportCard = ({ student, records, type, schoolSettings }) => {
              {student?.classModel?.classTeacher?.signatureUrl ? (
                 <img 
                   src={student.classModel.classTeacher.signatureUrl.startsWith('data:') || student.classModel.classTeacher.signatureUrl.startsWith('http') ? student.classModel.classTeacher.signatureUrl : `${API_BASE_URL}${student.classModel.classTeacher.signatureUrl}`} 
-                  alt="Form Master Signature" 
+                  alt={tr("Form Master Signature")} 
                   className="h-10 w-auto mix-blend-multiply" 
                 />
              ) : (
                 <div className="h-1 w-full bg-slate-200"></div>
              )}
           </div>
-          <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Form Master's Signature</p>
+          <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">{tr("Form Master's Signature")}</p>
           <p className="text-[8px] font-bold text-slate-400 capitalize">{student?.classModel?.classTeacher?.firstName} {student?.classModel?.classTeacher?.lastName}</p>
         </div>
         <div className="text-center">
           <div className="h-10 flex flex-col items-center justify-end mb-1">
               <div className="h-[1px] w-full bg-slate-400"></div>
           </div>
-          <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Quran Coordinator Signature</p>
+          <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">{tr("Quran Coordinator Signature")}</p>
           <div className="mt-2 flex justify-center">
             <QRCodeSVG 
               value={`${window.location.origin}/dashboard/quran-progress?studentId=${student.id}`}
@@ -543,8 +528,8 @@ const QuranReportCard = ({ student, records, type, schoolSettings }) => {
       </div>
       
       <div className="mt-auto pt-16 flex justify-between items-center text-[8px] font-black text-slate-300 uppercase tracking-widest">
-        <span>Integrated spiritual monitoring system • strictly for internal school use</span>
-        <span>Generated by {schoolSettings?.schoolName || 'Kuntau-Pay Portal'}</span>
+        <span>{tr("Integrated spiritual monitoring system • strictly for internal school use")}</span>
+        <span>{tr("Generated by")}{" "}{schoolSettings?.schoolName || tr("Hirzul Amani")}</span>
       </div>
     </div>
   );

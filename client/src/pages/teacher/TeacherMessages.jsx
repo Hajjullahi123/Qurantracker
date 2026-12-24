@@ -3,6 +3,7 @@ import { api, API_BASE_URL } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateVerbose } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
+import { t } from '../../i18n';
 
 const TeacherMessages = () => {
  const { user } = useAuth();
@@ -189,7 +190,7 @@ const TeacherMessages = () => {
  <div className="w-20 h-20 bg-primary/5 rounded-[40px] flex items-center justify-center mb-6 mx-auto animate-bounce">
  <svg className="w-10 h-10 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
  </div>
- <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Initializing Faculty Relay...</p>
+ <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">{t("Initializing Faculty Relay...")}</p>
  </div>
  </div>
  );
@@ -202,8 +203,8 @@ const TeacherMessages = () => {
  <div className="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-6 text-rose-500">
  <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
  </div>
- <h3 className="text-2xl font-black text-rose-900 uppercase tracking-tighter italic">No Context Assigned</h3>
- <p className="text-rose-700/60 font-bold uppercase text-xs mt-2 tracking-widest leading-relaxed">You must be the teacher of a halaqah to message parents. Ask your administrator to set you as the class teacher.</p>
+ <h3 className="text-2xl font-black text-rose-900 uppercase tracking-tighter italic">{t("No Context Assigned")}</h3>
+ <p className="text-rose-700/60 font-bold uppercase text-xs mt-2 tracking-widest leading-relaxed">{t("You must be the teacher of a halaqah to message parents. Ask your administrator to set you as the class teacher.")}</p>
  </div>
  </div>
  );
@@ -220,26 +221,23 @@ const TeacherMessages = () => {
  <div className="space-y-4">
  <div className="flex items-center gap-3">
  <div className="px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
- <p className="text-[10px] font-black uppercase text-white tracking-[0.2em] italic">{myClass.name} {myClass.arm} • Relay Console</p>
+ <p className="text-[10px] font-black uppercase text-white tracking-[0.2em] italic">{myClass.name} {myClass.arm}{" "}{t("• Relay Console")}</p>
  </div>
  {unreadCount > 0 && (
  <div className="px-4 py-1.5 bg-rose-500 rounded-full shadow-lg shadow-rose-500/30 animate-pulse">
- <p className="text-[10px] font-black uppercase text-white tracking-[0.1em]">{unreadCount} Inbound Signals</p>
+ <p className="text-[10px] font-black uppercase text-white tracking-[0.1em]">{unreadCount}{" "}{t("Inbound Signals")}</p>
  </div>
  )}
  </div>
- <h1 className="text-4xl md:text-6xl font-black text-white italic tracking-tighter uppercase leading-none">
- Parent <span className="text-primary">Messaging</span>
+ <h1 className="text-4xl md:text-6xl font-black text-white italic tracking-tighter uppercase leading-none">{t("Parent")}{" "}<span className="text-primary">{t("Messaging")}</span>
  </h1>
- <p className="text-slate-400 font-medium text-sm md:text-base max-w-xl leading-relaxed">
- Maintain critical communication channels with guardians and provide periodic performance synchronizations.
- </p>
+ <p className="text-slate-400 font-medium text-sm md:text-base max-w-xl leading-relaxed">{t("Maintain critical communication channels with guardians and provide periodic performance synchronizations.")}</p>
  </div>
 
  <div className="flex items-center gap-6">
  <div className="text-right">
- <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">Fleet Management</p>
- <p className="text-2xl font-black text-white italic">{students.length} Students</p>
+ <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">{t("Fleet Management")}</p>
+ <p className="text-2xl font-black text-white italic">{students.length}{" "}{t("Students")}</p>
  </div>
  <div className="w-16 h-16 bg-white/5 rounded-3xl border border-white/10 flex items-center justify-center text-primary backdrop-blur-xl">
  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -260,25 +258,21 @@ const TeacherMessages = () => {
  >
  {showNewMessage ? (
  <>
- <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
- Abort Sync
- </>
+ <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>{t("Abort Sync")}</>
  ) : (
  <>
- <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
- Send Message
- </>
+ <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>{t("Send Message")}</>
  )}
  </button>
 
  {/* Quick Stats Section */}
  <div className="bg-white rounded-[32px] p-8 border border-slate-100 shadow-xl shadow-slate-200/40">
- <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-6">Channel Health</h4>
+ <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-6">{t("Channel Health")}</h4>
  <div className="space-y-6">
  <div className="flex justify-between items-end">
  <div>
- <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">Response Quality</p>
- <p className="text-xl font-black text-slate-900 italic leading-none">Good</p>
+ <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">{t("Response Quality")}</p>
+ <p className="text-xl font-black text-slate-900 italic leading-none">{t("Good")}</p>
  </div>
  <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
  </div>
@@ -300,20 +294,20 @@ const TeacherMessages = () => {
  <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
  </div>
  <div>
- <h3 className="text-2xl font-black text-slate-900 tracking-tight uppercase italic leading-none">New Message</h3>
- <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Send a message to a parent</p>
+ <h3 className="text-2xl font-black text-slate-900 tracking-tight uppercase italic leading-none">{t("New Message")}</h3>
+ <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">{t("Send a message to a parent")}</p>
  </div>
  </div>
 
  <div className="space-y-6">
  <div>
- <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">Select Student</label>
+ <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">{t("Select Student")}</label>
  <select
  value={selectedStudent || ''}
  onChange={(e) => setSelectedStudent(e.target.value)}
  className="w-full bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-2xl px-6 py-4 text-slate-900 font-bold transition-all outline-none"
  >
- <option value="">-- Select Student --</option>
+ <option value="">{t("-- Select Student --")}</option>
  {students.map(student => (
  <option key={student.id} value={student.id} className="font-bold">
  {student.user?.firstName} {student.user?.lastName} — {student.admissionNumber}
@@ -324,35 +318,35 @@ const TeacherMessages = () => {
 
  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
  <div>
- <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">Message Type</label>
+ <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">{t("Message Type")}</label>
  <select
  value={newMessageData.messageType}
  onChange={(e) => setNewMessageData({ ...newMessageData, messageType: e.target.value })}
  className="w-full bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-2xl px-6 py-4 text-slate-900 font-bold transition-all outline-none"
  >
- <option value="update">Performance Update</option>
- <option value="general">General Message</option>
+ <option value="update">{t("Performance Update")}</option>
+ <option value="general">{t("General Message")}</option>
  </select>
  </div>
  <div>
- <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">Subject</label>
+ <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">{t("Subject")}</label>
  <input
  type="text"
  value={newMessageData.subject}
  onChange={(e) => setNewMessageData({ ...newMessageData, subject: e.target.value })}
- placeholder="Enter subject"
+ placeholder={t("Enter subject")}
  className="w-full bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-2xl px-6 py-4 text-slate-900 font-bold transition-all outline-none"
  />
  </div>
  </div>
 
  <div>
- <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">Message</label>
+ <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 italic">{t("Message")}</label>
  <textarea
  value={newMessageData.message}
  onChange={(e) => setNewMessageData({ ...newMessageData, message: e.target.value })}
  rows="6"
- placeholder="Write your message here..."
+ placeholder={t("Write your message here...")}
  className="w-full bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-[32px] px-8 py-6 text-slate-900 font-bold transition-all outline-none resize-none shadow-inner"
  />
  </div>
@@ -363,7 +357,7 @@ const TeacherMessages = () => {
  disabled={submitting}
  className="w-full bg-slate-900 text-white py-6 rounded-[24px] font-black text-xs uppercase tracking-[0.4em] shadow-2xl hover:bg-black transition-all active:scale-[0.98] disabled:opacity-50"
  >
- {submitting ? 'Sending...' : 'Send Message'}
+ {submitting ? t("Sending...") : t("Send Message")}
  </button>
  </div>
  </div>
@@ -388,13 +382,13 @@ const TeacherMessages = () => {
  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
  </button>
  <div>
- <p className="text-[10px] font-black uppercase text-primary tracking-[0.3em] mb-1">Encrypted Payload Log</p>
+ <p className="text-[10px] font-black uppercase text-primary tracking-[0.3em] mb-1">{t("Encrypted Payload Log")}</p>
  <h3 className="text-xl font-black italic tracking-tighter truncate max-w-md">{thread[0]?.subject}</h3>
  </div>
  </div>
  <div className="relative hidden sm:block">
  <div className="px-5 py-2 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10">
- <p className="text-[10px] font-black uppercase tracking-widest leading-none">Context: {thread[0]?.student?.user?.firstName} {thread[0]?.student?.user?.lastName}</p>
+ <p className="text-[10px] font-black uppercase tracking-widest leading-none">{t("Context:")}{" "}{thread[0]?.student?.user?.firstName} {thread[0]?.student?.user?.lastName}</p>
  </div>
  </div>
  </div>
@@ -415,14 +409,14 @@ const TeacherMessages = () => {
  )}
  </div>
  <div className={isMe ? 'text-right' : 'text-left'}>
- <p className="text-[11px] font-black text-slate-800 tracking-tight leading-none mb-1">{isMe ? 'Internal Relay' : `${msg.sender?.firstName} (Guardian)`}</p>
+ <p className="text-[11px] font-black text-slate-800 tracking-tight leading-none mb-1">{isMe ? t("Internal Relay") : `${msg.sender?.firstName} (Guardian)`}</p>
  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none">{formatDateVerbose(msg.createdAt)}</p>
  </div>
  </div>
 
  <div className={`relative px-8 py-6 rounded-[32px] shadow-sm transition-all duration-300 border ${isMe ? 'bg-primary text-white border-primary/20 rounded-tr-none' : 'bg-white text-slate-700 border-slate-100 rounded-tl-none'}`}>
  {msg.messageType === 'complaint' && (
- <div className="absolute -top-3 right-6 px-3 py-1 bg-rose-500 text-white rounded-lg text-[9px] font-black uppercase tracking-[0.2em] shadow-xl">Critical Sync</div>
+ <div className="absolute -top-3 right-6 px-3 py-1 bg-rose-500 text-white rounded-lg text-[9px] font-black uppercase tracking-[0.2em] shadow-xl">{t("Critical Sync")}</div>
  )}
  <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">{msg.message}</p>
  </div>
@@ -439,7 +433,7 @@ const TeacherMessages = () => {
  value={replyData.message}
  onChange={(e) => setReplyData({ message: e.target.value })}
  rows="2"
- placeholder="Enter relay response..."
+ placeholder={t("Enter relay response...")}
  className="flex-1 bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-3xl px-8 py-5 text-slate-900 font-bold transition-all outline-none resize-none text-sm shadow-inner"
  />
  <button
@@ -458,7 +452,7 @@ const TeacherMessages = () => {
  {!showNewMessage && !showThread && (
  <div className="space-y-6">
  <div className="flex items-center justify-between px-4">
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] italic">Message History</h3>
+ <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] italic">{t("Message History")}</h3>
  <div className="h-px bg-slate-100 flex-1 ml-8"></div>
  </div>
 
@@ -467,7 +461,7 @@ const TeacherMessages = () => {
  <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
  <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
  </div>
- <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.3em]">No historical transmissions recorded.</p>
+ <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.3em]">{t("No historical transmissions recorded.")}</p>
  </div>
  ) : (
  <div className="space-y-4">
@@ -483,7 +477,7 @@ const TeacherMessages = () => {
  className={`group relative bg-white rounded-[32px] p-8 border-2 transition-all duration-500 cursor-pointer flex items-center gap-8 ${isUnread ? 'border-primary/20 shadow-2xl shadow-primary/5' : 'border-transparent shadow-sm hover:shadow-2xl hover:shadow-slate-200/50 hover:-translate-y-1'}`}
  >
  <div className={`w-16 h-16 rounded-[24px] flex-shrink-0 flex items-center justify-center font-black text-xl shadow-inner transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 ${isUnread ? 'bg-primary text-white shadow-primary/20' : 'bg-slate-50 text-slate-400'}`}>
- {msg.senderId === user.id ? 'Out' : 'In'}
+ {msg.senderId === user.id ? t("Out") : t("In")}
  </div>
 
  <div className="flex-1 min-w-0">
@@ -493,9 +487,9 @@ const TeacherMessages = () => {
  <div className="px-3 py-1 bg-slate-50 rounded-lg text-[9px] font-black uppercase text-slate-400 tracking-widest hidden md:block">{msg.messageType}</div>
  </div>
  <div className="flex items-center gap-2 mb-3">
- <p className="text-[10px] font-black uppercase text-primary tracking-widest leading-none italic">Context: {msg.student?.user?.firstName} {msg.student?.user?.lastName}</p>
+ <p className="text-[10px] font-black uppercase text-primary tracking-widest leading-none italic">{t("Context:")}{" "}{msg.student?.user?.firstName} {msg.student?.user?.lastName}</p>
  <span className="text-slate-300">•</span>
- <p className="text-[10px] font-bold uppercase text-slate-400 tracking-widest leading-none">Guardian: {msg.senderId === user.id ? msg.receiver?.firstName : msg.sender?.firstName}</p>
+ <p className="text-[10px] font-bold uppercase text-slate-400 tracking-widest leading-none">{t("Guardian:")}{" "}{msg.senderId === user.id ? msg.receiver?.firstName : msg.sender?.firstName}</p>
  </div>
  <p className="text-sm text-slate-400 font-medium line-clamp-1 italic leading-relaxed">"{msg.message}"</p>
  </div>

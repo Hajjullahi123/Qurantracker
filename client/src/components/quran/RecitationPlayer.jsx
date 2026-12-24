@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api, API_BASE_URL } from '../../api';
+import { t } from '../../i18n';
 
 // Plays a saved recitation. Recordings kept by the app itself need the sign-in, which an <audio> tag cannot send,
 // so they are fetched with it and played from memory. Older disk files and cloud links play directly.
@@ -36,7 +37,7 @@ const RecitationPlayer = ({ url, className = 'w-full h-9' }) => {
     <button type="button" onClick={load} disabled={state === 'loading'}
       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-black uppercase tracking-widest hover:bg-emerald-100 disabled:opacity-60">
       <span aria-hidden="true">{state === 'loading' ? '…' : '▶'}</span>
-      {state === 'loading' ? 'Loading' : state === 'error' ? 'Could not load. Try again' : 'Play recitation'}
+      {state === 'loading' ? t("Loading") : state === 'error' ? t("Could not load. Try again") : t("Play recitation")}
     </button>
   );
 };
