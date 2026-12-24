@@ -103,7 +103,7 @@ const QuranHalaqahs = () => {
               {liveOn && <Link to={`/dashboard/quran-live/${h.classId}`} className="px-5 py-2 bg-lapis-700 text-white text-sm font-bold hover:bg-lapis-800 inline-flex items-center gap-2"><FiVideo className="w-4 h-4" />{" "}{t("Join live class")}</Link>}
               {h.meetingUrl
                 ? <a href={h.meetingUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-2 bg-gold-400 text-lapis-900 text-sm font-bold hover:bg-gold-300 inline-flex items-center gap-2"><FiVideo className="w-4 h-4" />{" "}{t("Join online class")}</a>
-                : <span className="text-sm text-slate-500">{t("No online class link yet")}</span>}
+                : (!liveOn && <span className="text-sm text-slate-500">{t("No online class link yet")}</span>)}
               {h.canEdit && editing !== h.classId && (
                 <button type="button" onClick={() => setEditing(h.classId)} className="px-4 py-2 border border-lapis-300 text-lapis-700 text-sm font-bold hover:bg-lapis-50 inline-flex items-center gap-2"><FiEdit2 className="w-4 h-4" />{" "}{t("Edit")}</button>
               )}
