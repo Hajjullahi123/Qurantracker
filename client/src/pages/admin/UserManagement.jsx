@@ -485,10 +485,17 @@ const UserManagement = () => {
     return matchesRole && matchesSearch;
   });
 
-  const toggleRole = (role) => {
+  const ROLE_LABELS = {
+    admin: 'Administrators', sub_admin: 'Sub-admins', examination_officer: 'Exam officers', attendance_admin: 'Attendance admins',
+    principal: 'Principals', teacher: 'Teachers', higher_student: 'Students in higher institutions', accountant: 'Accountants',
+    parent: 'Parents', student: 'Students'
+  };
+
+  // current = whether the group is open right now, so the first click always does what it looks like
+  const toggleRole = (role, current) => {
     setExpandedRoles(prev => ({
       ...prev,
-      [role]: !prev[role]
+      [role]: !current
     }));
   };
 
@@ -497,19 +504,19 @@ const UserManagement = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2 print:hidden">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight leading-none mb-1">Users Management</h1>
-          <p className="text-[10px] sm:text-xs text-gray-500 font-bold uppercase tracking-widest">System Access Control Hub</p>
+          <p className="text-sm text-gray-600">Everyone who can log in: staff, teachers, parents and students.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {/* Import Students button has been hidden as requested */}
           <Link
             to="/dashboard/bulk-staff-upload"
             className="flex-1 sm:flex-none bg-blue-500 text-white px-4 py-3 rounded-2xl hover:brightness-110 flex items-center justify-center shadow-lg transition-all active:scale-95 text-[10px] font-black uppercase tracking-widest"
-            title="Add Bulk Staff Record"
+            title="Add many staff from a file"
           >
             <svg className="w-4 h-4 mr-2 shrink-0 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            Add Bulk Staff Record
+            Import many staff
           </Link>
           <button
             onClick={() => setShowModal(true)}
@@ -518,7 +525,7 @@ const UserManagement = () => {
             <svg className="w-4 h-4 mr-2 shrink-0 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
             </svg>
-            Add Single Staff
+            Add staff
           </button>
         </div>
       </div>
@@ -541,18 +548,18 @@ const UserManagement = () => {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
-          <option value="all">Global Catalog</option>
-          <option value="staff">Admin Staff</option>
+          <option value="all">Everyone</option>
+          <option value="staff">All staff</option>
           <option value="admin">Administrators</option>
-          <option value="sub_admin">Sub Admins</option>
-          <option value="examination_officer">Exam Officers</option>
-          <option value="attendance_admin">Attendance Hub</option>
-          <option value="teacher">Instructors</option>
-          <option value="higher_student">Higher Inst. Students</option>
-          <option value="accountant">Audit/Account</option>
-          <option value="principal">Head Office</option>
-          <option value="parent">Guardians</option>
-          <option value="student">Academy Pool</option>
+          <option value="sub_admin">Sub-admins</option>
+          <option value="examination_officer">Exam officers</option>
+          <option value="attendance_admin">Attendance admins</option>
+          <option value="teacher">Teachers</option>
+          <option value="higher_student">Students in higher institutions</option>
+          <option value="accountant">Accountants</option>
+          <option value="principal">Principals</option>
+          <option value="parent">Parents</option>
+          <option value="student">Students</option>
         </select>
       </div>
 
@@ -639,7 +646,7 @@ const UserManagement = () => {
         </div>
       )}
 
-      <div className="space-y-10">
+      <div className="space-y-4">
         {loading ? (
           <div className="flex justify-center items-center h-64 bg-white rounded-2xl shadow-sm">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
@@ -658,27 +665,18 @@ const UserManagement = () => {
             if (filter !== 'all' && filter !== 'staff' && filter !== role) return null;
             if (usersInRole.length === 0 && filter !== role && !(filter === 'staff' && ADMIN_STAFF_ROLES.includes(role))) return null;
 
-            const isExpanded = expandedRoles[role] || (filter !== 'all' && filter === role) || (filter === 'staff' && ADMIN_STAFF_ROLES.includes(role));
+            // small groups open by themselves, so the page is not a stack of closed bars
+            const isExpanded = (filter !== 'all' && filter === role) || (filter === 'staff' && ADMIN_STAFF_ROLES.includes(role)) || (expandedRoles[role] !== undefined ? expandedRoles[role] : usersInRole.length <= 10);
 
             return (
-              <div key={role} className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 transition-all hover:shadow-2xl">
+              <div key={role} className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200">
                 {/* Category Header - Clickable for toggle */}
                 <div
-                  onClick={() => toggleRole(role)}
-                  className={`px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between sm:items-center cursor-pointer select-none transition-colors border-b border-white/10 ${role === 'admin' ? 'bg-indigo-600 hover:bg-indigo-700' :
-                    role === 'sub_admin' ? 'bg-indigo-500 hover:bg-indigo-600' :
-                    role === 'examination_officer' ? 'bg-cyan-600 hover:bg-cyan-700' :
-                      role === 'attendance_admin' ? 'bg-fuchsia-600 hover:bg-fuchsia-700' :
-                        role === 'principal' ? 'bg-purple-600 hover:bg-purple-700' :
-                          role === 'teacher' ? 'bg-blue-600 hover:bg-blue-700' :
-                            role === 'higher_student' ? 'bg-teal-600 hover:bg-teal-700' :
-                              role === 'accountant' ? 'bg-amber-600 hover:bg-amber-700' :
-                                role === 'parent' ? 'bg-rose-600 hover:bg-rose-700' :
-                                  'bg-emerald-600 hover:bg-emerald-700'
-                    } text-white`}
+                  onClick={() => toggleRole(role, isExpanded)}
+                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row justify-between sm:items-center cursor-pointer select-none transition-colors bg-slate-50 hover:bg-slate-100 text-gray-900 border-b border-gray-200"
                 >
                   <div className="flex items-center gap-3 mb-3 sm:mb-0">
-                    <span className="p-2 bg-white/20 rounded-lg shrink-0">
+                    <span className="p-2 bg-primary/10 text-primary rounded-lg shrink-0">
                       {(role === 'admin' || role === 'sub_admin') ? (
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
                       ) : role === 'examination_officer' ? (
@@ -699,11 +697,11 @@ const UserManagement = () => {
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                       )}
                     </span>
-                    <h2 className="text-sm sm:text-lg font-black uppercase tracking-widest leading-none">Catalog: {role === 'higher_student' ? 'Students in Higher Institution' : `${role}s`}</h2>
+                    <h2 className="text-base sm:text-lg font-black leading-none">{ROLE_LABELS[role] || role}</h2>
                   </div>
                   <div className="flex items-center justify-between sm:justify-end gap-4">
-                    <div className="bg-white/20 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider">
-                      {usersInRole.length} Members
+                    <div className="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-xs font-bold">
+                      {usersInRole.length} {usersInRole.length === 1 ? 'person' : 'people'}
                     </div>
                     <svg
                       className={`w-6 h-6 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
