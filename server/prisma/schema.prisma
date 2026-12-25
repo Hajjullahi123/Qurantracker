@@ -1027,6 +1027,7 @@ model QuranIjazah {
   grantedAt       DateTime
   note            String?
   serial          String
+  kind            String    @default("ijazah") // ijazah (with the chain of narrators) | certificate (memorisation certificate, no chain)
   status          String    @default("issued") // pending (waiting for the administrator) | issued (approved) | rejected | withdrawn
   withdrawnAt     DateTime?
   withdrawnReason String?

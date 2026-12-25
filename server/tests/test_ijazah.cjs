@@ -29,7 +29,7 @@ const prisma = {
       let r = null;
       if (where.id) r = rows.find(x => x.id === where.id && x.schoolId === where.schoolId) || null;
       else if (where.serial) r = rows.filter(x => x.serial.startsWith(where.serial.startsWith)).sort((a, b) => b.serial.localeCompare(a.serial))[0] || null;
-      else r = rows.find(x => x.studentId === where.studentId && x.riwayah === where.riwayah && x.scope === where.scope && matchStatus(where.status, x.status) && (x.riwayahOther || null) === (where.riwayahOther || null)) || null;
+      else r = rows.find(x => x.studentId === where.studentId && (x.kind || 'ijazah') === (where.kind || 'ijazah') && x.riwayah === where.riwayah && x.scope === where.scope && matchStatus(where.status, x.status) && (x.riwayahOther || null) === (where.riwayahOther || null)) || null;
       if (r && include) r = { ...r, student: { id: r.studentId, admissionNumber: 'A1', user: person('Aisha', 'Bello'), classModel: { name: 'Hifz', arm: 'A' } }, issuedBy: person('Sani', 'Garba') };
       return r;
     },
@@ -43,7 +43,7 @@ const prisma = {
 };
 reg(S + 'db.js', prisma);
 const factory = require(S + 'routes/quran-ijazah.js');
-const { readIjazah, nextSerial, riwayahLabel, readChain, parseChain } = factory.helpers;
+const { readIjazah, nextSerial, riwayahLabel, readChain, parseChain, kindOf } = factory.helpers;
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 
 // ---- pure rules
@@ -69,6 +69,19 @@ ok(parseChain(['  A  ', '', 'B  C']).join('|') === 'A|B C', 'chain list is trimm
 ok(nextSerial(null, 2026) === 'QI-2026-0001' && nextSerial('QI-2026-0009', 2026) === 'QI-2026-0010', 'serial numbers count up');
 ok(riwayahLabel({ riwayah: 'hafs' }) === "Hafs from 'Asim" && riwayahLabel({ riwayah: 'other', riwayahOther: 'X' }) === 'X', 'labels');
 ok(readChain('["A","B"]').length === 2 && readChain('not json').length === 0, 'stored chain is read safely');
+
+// certificate of memorisation: no chain, own serial series
+const cgood = { kind: 'certificate', riwayah: 'hafs', scope: 'full', grantor: 'Ustadh Sani', grantedAt: '2026-12-01' };
+r = readIjazah(cgood, NOW);
+ok(r.value && r.value.kind === 'certificate' && r.value.sanad.length === 0, 'a certificate needs no chain');
+ok(readIjazah({ ...cgood, sanad: 'Sheikh B' }, NOW).value.sanad.length === 0, 'a chain sent with a certificate is ignored');
+ok(readIjazah({ ...cgood, grantor: '' }, NOW).error && /teacher/.test(readIjazah({ ...cgood, grantor: '' }, NOW).error), 'a certificate needs the teacher name');
+ok(readIjazah({ ...cgood, scope: 'part' }, NOW).error, 'a partial certificate needs the part');
+ok(readIjazah({ ...good, kind: 'whatever' }, NOW).value.kind === 'ijazah', 'an unknown kind falls back to ijazah');
+ok(readIjazah({ riwayah: 'hafs', scope: 'full', grantor: 'X', sanad: '' }, NOW).error, 'an ijazah still needs its chain');
+ok(readIjazah({ ...good, kind: 'certificate' }, NOW, 'ijazah').value.kind === 'ijazah', 'the stored kind decides, not the body (an ijazah cannot be turned into a certificate)');
+ok(nextSerial(null, 2026, 'certificate') === 'QC-2026-0001' && nextSerial('QC-2026-0004', 2026, 'certificate') === 'QC-2026-0005', 'certificate serials are QC-');
+ok(kindOf(undefined) === 'ijazah' && kindOf('certificate') === 'certificate', 'old rows without a kind are ijazat');
 
 // ---- routes
 const ctx = {
@@ -159,5 +172,24 @@ const call = (method, path, token, body) => new Promise(res => {
   x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good }); ok(x.s === 201 && x.b.status === 'pending', 'after a withdrawal the full ijazah can be issued again, and waits: ' + x.s);
   const id4 = x.b.id;
   x = await call('POST', '/q/ijazah/' + id4 + '/withdraw', tok('admin', 1), { reason: 'Not needed' }); ok(x.s === 409, 'one that is only waiting is rejected, not withdrawn: ' + x.s);
+  // ---- certificate of memorisation: same approval, no chain, its own numbers
+  const yr = new Date().getFullYear();
+  const before = rows.length;
+  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...cgood });
+  ok(x.s === 201 && x.b.kind === 'certificate' && x.b.status === 'pending' && x.b.serial === `QC-${yr}-0001`, 'a teacher issues a certificate: it waits for approval, QC- number: ' + x.s + JSON.stringify(x.b));
+  const c1 = x.b.id;
+  ok(rows.length === before + 1 && rows[rows.length - 1].sanad === '[]', 'no chain is stored');
+  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...cgood }); ok(x.s === 409 && /certificate/.test(x.b.error), 'the same full certificate twice is 409: ' + x.s);
+  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good, riwayah: 'qalun' }); ok(x.s === 201 && x.b.kind === 'ijazah' && x.b.serial.startsWith('QI-'), 'an ijazah in the same riwayah family is not blocked by certificates and keeps QI- numbers: ' + x.s);
+  x = await call('POST', '/q/ijazah', tok('admin', 1), { studentId: 11, ...cgood, riwayah: 'warsh' }); ok(x.s === 201 && x.b.status === 'issued' && x.b.serial === `QC-${yr}-0002`, 'an administrator issues a certificate directly: ' + x.s);
+  const c2 = x.b.id;
+  x = await call('GET', '/q/ijazah/mine', tok('parent', 41)); ok(x.b[0].ijazat.some(i => i.id === c2 && i.kind === 'certificate') && !x.b[0].ijazat.some(i => i.id === c1), 'a parent sees the approved certificate, not the waiting one');
+  x = await call('GET', '/q/ijazah/' + c1, tok('parent', 41)); ok(x.s === 404, 'a waiting certificate is hidden from the family: ' + x.s);
+  x = await call('GET', '/q/ijazah/review', tok('admin', 1)); ok(x.b.items.some(i => i.id === c1 && i.kind === 'certificate' && i.sanad.length === 0), 'the administrator sees it in the same queue, marked as a certificate');
+  x = await call('POST', '/q/ijazah/' + c1 + '/reject', tok('admin', 1), { reason: 'Check the part' }); ok(x.s === 200 && x.b.status === 'rejected', 'a certificate can be rejected with a reason');
+  x = await call('PUT', '/q/ijazah/' + c1, tok('teacher', 7), { ...cgood, kind: 'ijazah', sanad: 'A' });
+  ok(x.s === 200 && x.b.kind === 'certificate' && x.b.status === 'pending' && rows.find(r => r.id === c1).sanad === '[]', 'resubmitting keeps it a certificate whatever the body says: ' + x.s + JSON.stringify(x.b));
+  x = await call('POST', '/q/ijazah/' + c1 + '/approve', tok('admin', 1)); ok(x.s === 200 && x.b.status === 'issued', 'and it can then be approved');
+  x = await call('GET', '/q/ijazah/' + c1, tok('parent', 41)); ok(x.s === 200 && x.b.kind === 'certificate' && x.b.sanad.length === 0, 'now the parent opens it');
   srv.close(); console.log(fail ? fail + ' FAILED' : 'ALL PASSED', pass); process.exit(fail ? 1 : 0);
 })();

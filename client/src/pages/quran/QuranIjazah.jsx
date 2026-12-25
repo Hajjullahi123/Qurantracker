@@ -15,7 +15,12 @@ const today = () => new Date().toISOString().slice(0, 10);
 const inputCls = 'w-full border border-slate-200 rounded-xl px-3 py-2 bg-white';
 const lbl = text => <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{t(text)}</span>;
 const fmt = d => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
-const blank = (grantor = '') => ({ riwayah: 'hafs', riwayahOther: '', scope: 'full', scopeDetail: '', grantor, sanad: '', grantedAt: today(), note: '' });
+const blank = (grantor = '', kind = 'ijazah') => ({ kind, riwayah: 'hafs', riwayahOther: '', scope: 'full', scopeDetail: '', grantor, sanad: '', grantedAt: today(), note: '' });
+
+// A certificate of memorisation is not an ijazah: it carries no chain. A small tag keeps the two apart in every list.
+const KindTag = ({ row }) => row.kind === 'certificate'
+  ? <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[10px] font-black uppercase tracking-wider text-sky-800 align-middle">{t('Certificate')}</span>
+  : null;
 
 const Modal = ({ title, onClose, children }) => (
   <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
@@ -49,7 +54,7 @@ const StatusNote = ({ row, staff }) => {
 const Row = ({ row, staff, canWithdraw, onWithdraw, canEdit, onEdit }) => (
   <li className="py-2.5 flex items-start justify-between gap-3">
     <div className="text-left min-w-0">
-      <div className="text-sm font-semibold text-slate-900">{t(row.riwayahLabel)}{row.scope === 'part' && row.scopeDetail ? ` · ${row.scopeDetail}` : ` · ${t('Full Qur\'an')}`}</div>
+      <div className="text-sm font-semibold text-slate-900"><KindTag row={row} />{t(row.riwayahLabel)}{row.scope === 'part' && row.scopeDetail ? ` · ${row.scopeDetail}` : ` · ${t('Full Qur\'an')}`}</div>
       <div className="text-xs text-slate-500">{row.serial} · {fmt(row.grantedAt)} · {row.grantor}</div>
       <StatusNote row={row} staff={staff} />
     </div>
@@ -74,7 +79,7 @@ const ReviewPanel = ({ onChanged }) => {
     setBusy(true);
     try {
       const r = await api.post(`/api/quran-tracker/ijazah/${row.id}/approve`, {});
-      if (r.ok) { toast.success('Ijazah approved'); done(); }
+      if (r.ok) { toast.success(row.kind === 'certificate' ? 'Certificate approved' : 'Ijazah approved'); done(); }
       else if (r.status !== 403) { const err = await r.json().catch(() => ({})); toast.error(err.error || 'Could not approve the ijazah'); done(); }
     } finally { setBusy(false); }
   };
@@ -82,7 +87,7 @@ const ReviewPanel = ({ onChanged }) => {
     e.preventDefault(); setBusy(true);
     try {
       const r = await api.post(`/api/quran-tracker/ijazah/${rejectRow.id}/reject`, { reason });
-      if (r.ok) { toast.success('Ijazah rejected'); setRejectRow(null); setReason(''); done(); }
+      if (r.ok) { toast.success(rejectRow.kind === 'certificate' ? 'Certificate rejected' : 'Ijazah rejected'); setRejectRow(null); setReason(''); done(); }
       else if (r.status !== 403) { const err = await r.json().catch(() => ({})); toast.error(err.error || 'Could not reject the ijazah'); }
     } finally { setBusy(false); }
   };
@@ -91,7 +96,7 @@ const ReviewPanel = ({ onChanged }) => {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-500 text-left m-0">{t('Check what the teacher wrote. An approved ijazah becomes valid and the family can see and print it. A rejected one goes back to the teacher with your reason.')}</p>
+      <p className="text-sm text-slate-500 text-left m-0">{t('Check what the teacher wrote. An approved ijazah or certificate becomes valid and the family can see and print it. A rejected one goes back to the teacher with your reason.')}</p>
       <div className="flex gap-2">{pill('pending', 'Waiting for approval', counts.pending)}{pill('rejected', 'Rejected', counts.rejected)}</div>
       {q.isLoading && <div className="h-32 rounded-2xl bg-slate-100 animate-pulse" />}
       {q.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">{t('Could not load the ijazat. Try again.')}</div>}
@@ -105,12 +110,14 @@ const ReviewPanel = ({ onChanged }) => {
             </div>
             <div className="text-xs text-slate-500 text-right">{t('Issued by')} {r.issuedBy || '—'}<br />{fmt(r.issuedAt)}</div>
           </div>
-          <div className="mt-2 text-sm text-slate-900 font-semibold">{t(r.riwayahLabel)}{r.scope === 'part' && r.scopeDetail ? ` · ${r.scopeDetail}` : ` · ${t('Full Qur\'an')}`}</div>
-          <div className="text-xs text-slate-600">{t('Sheikh who grants it')}: {r.grantor} · {fmt(r.grantedAt)}</div>
-          <details className="mt-2">
-            <summary className="cursor-pointer text-xs font-bold text-slate-600">{t('Chain of narrators')} ({r.sanad.length})</summary>
-            <ol className="mt-1 mb-0 pl-5 text-xs text-slate-700 space-y-0.5">{r.sanad.map((n, i) => <li key={i}>{n}</li>)}</ol>
-          </details>
+          <div className="mt-2 text-sm text-slate-900 font-semibold"><KindTag row={r} />{t(r.riwayahLabel)}{r.scope === 'part' && r.scopeDetail ? ` · ${r.scopeDetail}` : ` · ${t('Full Qur\'an')}`}</div>
+          <div className="text-xs text-slate-600">{r.kind === 'certificate' ? t('Teacher who certifies it') : t('Sheikh who grants it')}: {r.grantor} · {fmt(r.grantedAt)}</div>
+          {r.kind === 'certificate'
+            ? <div className="mt-1 text-[11px] text-sky-800">{t('A certificate of memorization has no chain of narrators.')}</div>
+            : <details className="mt-2">
+              <summary className="cursor-pointer text-xs font-bold text-slate-600">{t('Chain of narrators')} ({r.sanad.length})</summary>
+              <ol className="mt-1 mb-0 pl-5 text-xs text-slate-700 space-y-0.5">{r.sanad.map((n, i) => <li key={i}>{n}</li>)}</ol>
+            </details>}
           {r.note && <div className="mt-2 text-xs italic text-slate-600">{r.note}</div>}
           {which === 'rejected' && <div className="mt-2 rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1.5 text-[11px] text-rose-900"><b>{t('Rejected')}</b>{r.reviewedBy ? ` · ${r.reviewedBy}` : ''}{r.rejectedReason ? <> · {t('Reason')}: {r.rejectedReason}</> : null}</div>}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -123,7 +130,7 @@ const ReviewPanel = ({ onChanged }) => {
         </section>
       ))}
       {rejectRow && (
-        <Modal title={`${t('Reject ijazah')} · ${rejectRow.serial}`} onClose={() => setRejectRow(null)}>
+        <Modal title={`${rejectRow.kind === 'certificate' ? t('Reject certificate') : t('Reject ijazah')} · ${rejectRow.serial}`} onClose={() => setRejectRow(null)}>
           <form onSubmit={reject} className="space-y-3">
             <p className="text-sm text-slate-600 text-left m-0">{t('The teacher will see your reason and can correct it and send it again.')}</p>
             <label className="block">{lbl('Reason')}<textarea value={reason} rows={3} maxLength={300} onChange={e => setReason(e.target.value)} className={inputCls} /></label>
@@ -143,10 +150,10 @@ const FamilyView = () => {
   return (
     <div className="space-y-4">
       <div><h1 className="text-2xl font-black text-slate-900 text-left mb-0">{t('Ijazah')}</h1>
-        <p className="text-sm text-slate-500 text-left m-0">{t('Licences to recite or teach, with the chain of narrators.')}</p></div>
+        <p className="text-sm text-slate-500 text-left m-0">{t('Licences to recite or teach, and certificates of memorization.')}</p></div>
       {q.isLoading && <div className="h-32 rounded-2xl bg-slate-100 animate-pulse" />}
       {q.isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">{t('Could not load the ijazat. Try again.')}</div>}
-      {q.data && q.data.every(s => s.ijazat.length === 0) && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500 text-sm">{t('No ijazah has been granted yet.')}</div>}
+      {q.data && q.data.every(s => s.ijazat.length === 0) && <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500 text-sm">{t('No ijazah or certificate has been granted yet.')}</div>}
       {q.data && q.data.filter(s => s.ijazat.length).map(s => (
         <section key={s.id} className="rounded-2xl border border-slate-100 bg-white shadow-sm p-4">
           <h2 className="text-base font-black text-slate-900 text-left mb-1">{s.name}</h2>
@@ -182,7 +189,7 @@ const StaffView = ({ role }) => {
     const r = await api.get(`/api/quran-tracker/ijazah/${row.id}`);
     if (!r.ok) { toast.error('Could not open the ijazah'); return; }
     const d = await r.json();
-    setForm({ riwayah: d.riwayah, riwayahOther: d.riwayahOther || '', scope: d.scope, scopeDetail: d.scopeDetail || '', grantor: d.grantor, sanad: (d.sanad || []).join('\n'), grantedAt: String(d.grantedAt).slice(0, 10), note: d.note || '' });
+    setForm({ kind: d.kind || 'ijazah', riwayah: d.riwayah, riwayahOther: d.riwayahOther || '', scope: d.scope, scopeDetail: d.scopeDetail || '', grantor: d.grantor, sanad: (d.sanad || []).join('\n'), grantedAt: String(d.grantedAt).slice(0, 10), note: d.note || '' });
     setEditRow(row); setGrantFor(student);
   };
 
@@ -192,7 +199,7 @@ const StaffView = ({ role }) => {
       const r = editRow ? await api.put(`/api/quran-tracker/ijazah/${editRow.id}`, form) : await api.post('/api/quran-tracker/ijazah', { studentId: grantFor.id, ...form });
       if (r.ok) {
         const d = await r.json().catch(() => ({}));
-        toast.success(editRow ? 'Sent to the administrator for approval again' : d.status === 'pending' ? 'Sent to the administrator for approval' : 'Ijazah granted');
+        toast.success(editRow ? 'Sent to the administrator for approval again' : d.status === 'pending' ? 'Sent to the administrator for approval' : form.kind === 'certificate' ? 'Certificate granted' : 'Ijazah granted');
         closeGrant(); refresh(); qc.invalidateQueries({ queryKey: ['quranIjazahReview'] });
       }
       else if (r.status !== 403) { const err = await r.json().catch(() => ({})); toast.error(err.error || 'Could not grant the ijazah'); }
@@ -207,6 +214,7 @@ const StaffView = ({ role }) => {
     } finally { setBusy(false); }
   };
   const canGrant = ['admin', 'teacher'].includes(role);
+  const isCert = form.kind === 'certificate';
   const all = (listQ.data || []).flatMap(s => s.ijazat);
   const nWaiting = all.filter(i => i.status === 'pending').length;
   const nRejected = all.filter(i => i.status === 'rejected').length;
@@ -214,7 +222,7 @@ const StaffView = ({ role }) => {
 
   const header = (
     <div><h1 className="text-2xl font-black text-slate-900 text-left mb-0">{t('Ijazah')}</h1>
-      <p className="text-sm text-slate-500 text-left m-0">{t('Record the licence a student has received, with the riwayah and the chain of narrators written by the sheikh.')}</p></div>
+      <p className="text-sm text-slate-500 text-left m-0">{t('Record the licence a student has received, with the riwayah and the chain of narrators written by the sheikh. A teacher with no chain can issue a certificate of memorization instead.')}</p></div>
   );
   const tabs = isReviewer ? (
     <div className="flex gap-2">
@@ -229,7 +237,7 @@ const StaffView = ({ role }) => {
     <div className="space-y-4">
       {header}
       {tabs}
-      {isReviewer && nToReview > 0 && <button onClick={() => setView('review')} className="w-full text-left rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900">{nToReview} {t('ijazat are waiting for your approval.')} <span className="underline">{t('Review them')}</span></button>}
+      {isReviewer && nToReview > 0 && <button onClick={() => setView('review')} className="w-full text-left rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900">{nToReview} {t('ijazat and certificates are waiting for your approval.')} <span className="underline">{t('Review them')}</span></button>}
       {!isReviewer && (nWaiting > 0 || nRejected > 0) && (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700 text-left space-y-1">
           {nWaiting > 0 && <div>{nWaiting} {t('under review by the administrator.')}</div>}
@@ -248,32 +256,38 @@ const StaffView = ({ role }) => {
           <section key={s.id} className="rounded-2xl border border-slate-100 bg-white shadow-sm p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-base font-black text-slate-900 text-left mb-0">{s.name}</h2>
-              {canGrant && <button onClick={() => { setForm(blank(myName)); setGrantFor(s); }} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700">{t('Grant ijazah')}</button>}
+              {canGrant && (
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button onClick={() => { setForm(blank(myName, 'ijazah')); setGrantFor(s); }} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest hover:bg-emerald-700">{t('Grant ijazah')}</button>
+                  <button onClick={() => { setForm(blank(myName, 'certificate')); setGrantFor(s); }} className="px-4 py-2 rounded-xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-black uppercase tracking-widest hover:bg-sky-100">{t('Memorization certificate')}</button>
+                </div>
+              )}
             </div>
             {s.ijazat.length === 0
-              ? <p className="max-w-none text-left m-0 mt-1 text-sm text-slate-400">{t('No ijazah yet.')}</p>
+              ? <p className="max-w-none text-left m-0 mt-1 text-sm text-slate-400">{t('No ijazah or certificate yet.')}</p>
               : <ul className="list-none m-0 p-0 mt-1 divide-y divide-slate-100">{s.ijazat.map(r => <Row key={r.id} row={r} staff canWithdraw={role === 'admin'} onWithdraw={setWithdrawRow} canEdit={canGrant && r.issuedById === user?.id} onEdit={row => startEdit(s, row)} />)}</ul>}
           </section>
         ))}
       </div>
 
       {grantFor && (
-        <Modal title={`${editRow ? t('Edit ijazah') : t('Grant ijazah')} · ${grantFor.name}`} onClose={closeGrant}>
+        <Modal title={`${editRow ? (isCert ? t('Edit certificate') : t('Edit ijazah')) : (isCert ? t('Memorization certificate') : t('Grant ijazah'))} · ${grantFor.name}`} onClose={closeGrant}>
           <form onSubmit={grant} className="space-y-3">
+            {isCert && <p className="text-sm text-sky-900 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-left m-0">{t('This certificate says the student has memorized the Qur\'an or a part of it. It is not an ijazah and has no chain of narrators.')}{isReviewer ? '' : ` ${t('The administrator must approve it before the family can see it.')}`}</p>}
             <label className="block">{lbl('Riwayah')}
               <select value={form.riwayah} onChange={e => set('riwayah', e.target.value)} className={inputCls}>{RIWAYAT.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select></label>
             {form.riwayah === 'other' && <label className="block">{lbl('Name of the riwayah')}<input value={form.riwayahOther} maxLength={80} onChange={e => set('riwayahOther', e.target.value)} className={inputCls} /></label>}
             <label className="block">{lbl('It covers')}
               <select value={form.scope} onChange={e => set('scope', e.target.value)} className={inputCls}><option value="full">{t("The full Qur'an")}</option><option value="part">{t('A part of it')}</option></select></label>
             {form.scope === 'part' && <label className="block">{lbl('Which part')}<input value={form.scopeDetail} maxLength={160} onChange={e => set('scopeDetail', e.target.value)} placeholder={t('e.g. Juz 1 to 10')} className={inputCls} /></label>}
-            <label className="block">{lbl('Sheikh who grants it')}<input value={form.grantor} maxLength={100} onChange={e => set('grantor', e.target.value)} className={inputCls} /></label>
-            <label className="block">{lbl('Chain of narrators')}
+            <label className="block">{lbl(isCert ? 'Teacher who certifies it' : 'Sheikh who grants it')}<input value={form.grantor} maxLength={100} onChange={e => set('grantor', e.target.value)} className={inputCls} /></label>
+            {!isCert && <label className="block">{lbl('Chain of narrators')}
               <textarea value={form.sanad} rows={6} onChange={e => set('sanad', e.target.value)} placeholder={t('One name per line')} className={inputCls} />
-              <span className="block text-xs text-slate-500 mt-1">{t("Start with the grantor's own teacher and go up, one name per line. Write exactly what the sheikh gives. The app adds no names.")}</span></label>
+              <span className="block text-xs text-slate-500 mt-1">{t("Start with the grantor's own teacher and go up, one name per line. Write exactly what the sheikh gives. The app adds no names.")}</span></label>}
             <label className="block">{lbl('Date granted')}<input type="date" max={today()} value={form.grantedAt} onChange={e => set('grantedAt', e.target.value)} className={inputCls} /></label>
             <label className="block">{lbl('Note (optional)')}<input value={form.note} maxLength={300} onChange={e => set('note', e.target.value)} className={inputCls} /></label>
             <div className="flex gap-2 pt-1">
-              <button type="submit" disabled={busy} className="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest disabled:opacity-40">{busy ? t('Saving…') : editRow ? t('Send for approval') : t('Grant ijazah')}</button>
+              <button type="submit" disabled={busy} className="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest disabled:opacity-40">{busy ? t('Saving…') : editRow ? t('Send for approval') : isCert ? (isReviewer ? t('Grant certificate') : t('Send for approval')) : t('Grant ijazah')}</button>
               <button type="button" onClick={closeGrant} className="px-5 py-3 rounded-xl border border-slate-200 text-xs font-black uppercase tracking-widest text-slate-600">{t('Cancel')}</button>
             </div>
           </form>

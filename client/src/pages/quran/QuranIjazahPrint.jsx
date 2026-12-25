@@ -14,12 +14,13 @@ const QuranIjazahPrint = () => {
   const { id } = useParams();
   const { settings } = useSchoolSettings();
   const ref = useRef(null);
-  const print = useReactToPrint({ contentRef: ref, documentTitle: `Ijazah_${id}`, pageStyle: '@page { size: A4 portrait; margin: 0 }' });
+  const print = useReactToPrint({ contentRef: ref, documentTitle: `Quran_${id}`, pageStyle: '@page { size: A4 portrait; margin: 0 }' });
   const color = settings?.reportColorScheme || settings?.primaryColor || '#064e3b';
   const { data, isLoading, isError } = useQuery({
     queryKey: ['quranIjazah', id], retry: false,
     queryFn: async () => { const r = await api.get(`/api/quran-tracker/ijazah/${id}`); if (!r.ok) throw new Error('x'); return r.json(); }
   });
+  const isCert = data?.kind === 'certificate';
   const withdrawn = data?.status === 'withdrawn';
   // waiting or rejected: staff may look, but it is not a valid ijazah and cannot be printed
   const notValid = data && ['pending', 'rejected'].includes(data.status);
@@ -27,7 +28,7 @@ const QuranIjazahPrint = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 print:hidden flex-wrap">
-        <h1 className="text-2xl font-black text-slate-900 text-left mb-0">{t('Ijazah')}</h1>
+        <h1 className="text-2xl font-black text-slate-900 text-left mb-0">{isCert ? t('Memorization certificate') : t('Ijazah')}</h1>
         <div className="flex gap-2">
           <button onClick={() => window.history.back()} className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest">{t('Back')}</button>
           <button onClick={() => print()} disabled={!data || notValid} className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-40">{t('Print / Save PDF')}</button>
@@ -46,17 +47,25 @@ const QuranIjazahPrint = () => {
                 <div className="flex-1 m-[2mm] border flex flex-col px-[12mm] py-[9mm]" style={{ borderColor: color }}>
                   <SchoolLetterhead settings={settings} color={color} compact />
                   <div className="mt-6 text-center">
-                    <div className="text-4xl font-black" style={{ color, fontFamily: "'Amiri','Noto Naskh Arabic',serif" }} dir="rtl" lang="ar">إجازة</div>
-                    <div className="mt-1 text-[11px] font-black uppercase tracking-[0.4em] text-gray-500">Ijazah · Licence of transmission</div>
+                    <div className="text-4xl font-black" style={{ color, fontFamily: "'Amiri','Noto Naskh Arabic',serif" }} dir="rtl" lang="ar">{isCert ? 'شهادة حفظ' : 'إجازة'}</div>
+                    <div className="mt-1 text-[11px] font-black uppercase tracking-[0.4em] text-gray-500">{isCert ? 'Certificate of Memorization' : 'Ijazah · Licence of transmission'}</div>
                   </div>
                   <div className="mt-6 text-center text-sm text-gray-700 leading-relaxed">
                     <p className="m-0 max-w-none">This is to record that</p>
                     <div className="mt-2 text-3xl font-black" style={{ color, fontFamily: 'Georgia, serif' }}>{data.studentName}</div>
                     <div className="mt-1 text-xs text-gray-500">{[data.className, data.admissionNumber && `Adm. No. ${data.admissionNumber}`].filter(Boolean).join(' · ')}</div>
-                    <p className="mt-4 max-w-none">has recited {data.scope === 'part' ? <>the following part of the Qur'an: <b>{data.scopeDetail}</b></> : <>the whole Qur'an</>}, in the riwayah of</p>
+                    <p className="mt-4 max-w-none">has {isCert ? 'memorized' : 'recited'} {data.scope === 'part' ? <>the following part of the Qur'an: <b>{data.scopeDetail}</b></> : <>the whole Qur'an</>}, in the riwayah of</p>
                     <div className="mt-1 text-xl font-black text-gray-900">{data.riwayahLabel}</div>
-                    <p className="mt-4 max-w-none">before <b>{data.grantor}</b>, who has granted this ijazah to recite and to teach it.</p>
+                    {isCert
+                      ? <p className="mt-4 max-w-none">under the teaching of <b>{data.grantor}</b>, who certifies this memorization.</p>
+                      : <p className="mt-4 max-w-none">before <b>{data.grantor}</b>, who has granted this ijazah to recite and to teach it.</p>}
                   </div>
+                  {isCert ? (
+                    <div className="mt-6 flex-1">
+                      {data.note && <p className="mt-4 max-w-none text-center text-xs italic text-gray-600">{data.note}</p>}
+                      <p className="mt-8 max-w-none text-center text-[11px] text-gray-500 leading-relaxed">This certificate records memorization of the Qur'an. It is not an ijazah and carries no chain of narration (sanad).</p>
+                    </div>
+                  ) : (
                   <div className="mt-6 flex-1">
                     <div className="text-center text-[11px] font-black uppercase tracking-[0.3em] text-gray-500">Chain of narration (sanad)</div>
                     <ol className="list-none m-0 mt-3 p-0 text-sm text-gray-800 space-y-1 text-center">
@@ -68,8 +77,9 @@ const QuranIjazahPrint = () => {
                     </ol>
                     {data.note && <p className="mt-4 max-w-none text-center text-xs italic text-gray-600">{data.note}</p>}
                   </div>
+                  )}
                   <div className="flex items-end justify-between text-[11px] text-gray-700 mt-6">
-                    <div className="w-52 border-t border-gray-500 pt-1 text-center">{data.grantor}</div>
+                    <div className="w-52 border-t border-gray-500 pt-1 text-center">{data.grantor}{isCert ? <div className="text-gray-500">Teacher</div> : null}</div>
                     <div className="text-center">
                       <QRCodeSVG value={`${data.serial}`} size={52} />
                       <div className="mt-1 font-bold tracking-wider">{data.serial}</div>

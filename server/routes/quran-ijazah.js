@@ -1,4 +1,6 @@
 // Ijazah records: a licence to recite or teach a riwayah, with the chain of narrators (sanad) given by the granting sheikh.
+// A teacher who has no chain going back to the Prophet (peace be upon him) may instead issue a certificate of memorisation (kind 'certificate').
+// It has no chain, is numbered QC-, and goes through the same approval by the administrator.
 // Mounted inside routes/quran-tracker.js so it shares the module gate and the class-access rules.
 // The school writes the chain. The app never adds names to it.
 const express = require('express');
@@ -20,6 +22,9 @@ const RIWAYAT = {
   other: 'Other'
 };
 const SCOPES = ['full', 'part'];
+const KINDS = ['ijazah', 'certificate'];
+const kindOf = v => (v === 'certificate' ? 'certificate' : 'ijazah');
+const PREFIX = { ijazah: 'QI', certificate: 'QC' };
 // A teacher's ijazah waits for the administrator. These roles approve or reject it (an ijazah they issue themselves needs no second look).
 const REVIEW_ROLES = ['admin', 'principal'];
 const FAMILY_VISIBLE = ['issued', 'withdrawn']; // students and parents never see one that is waiting or rejected
@@ -46,24 +51,26 @@ function readChain(stored) {
 }
 
 // Returns { value } or { error }. `now` is injectable for tests.
-function readIjazah(body, now = new Date()) {
+// `kind` is fixed when the record is created; a certificate needs no chain and stores an empty one.
+function readIjazah(body, now = new Date(), kind = kindOf(body && body.kind)) {
   const b = body && typeof body === 'object' ? body : {};
+  const cert = kind === 'certificate';
   if (!Object.prototype.hasOwnProperty.call(RIWAYAT, b.riwayah)) return { error: 'Choose a riwayah' };
   let riwayahOther = null;
   if (b.riwayah === 'other') {
     riwayahOther = blank(b.riwayahOther) ? '' : clean(b.riwayahOther);
     if (riwayahOther.length < 2 || riwayahOther.length > 80) return { error: 'Write the name of the riwayah (2 to 80 characters)' };
   }
-  if (!SCOPES.includes(b.scope)) return { error: 'Choose what the ijazah covers' };
+  if (!SCOPES.includes(b.scope)) return { error: cert ? 'Choose what the certificate covers' : 'Choose what the ijazah covers' };
   let scopeDetail = null;
   if (b.scope === 'part') {
     scopeDetail = blank(b.scopeDetail) ? '' : clean(b.scopeDetail);
     if (scopeDetail.length < 3 || scopeDetail.length > 160) return { error: 'Say which part it covers (3 to 160 characters)' };
   }
   const grantor = blank(b.grantor) ? '' : clean(b.grantor);
-  if (grantor.length < 2 || grantor.length > 100) return { error: 'Write the name of the sheikh who grants it (2 to 100 characters)' };
-  const chain = parseChain(b.sanad);
-  if (chain.length < 1) return { error: "Write the chain of narrators, one name per line, starting with the grantor's own teacher" };
+  if (grantor.length < 2 || grantor.length > 100) return { error: cert ? 'Write the name of the teacher who certifies it (2 to 100 characters)' : 'Write the name of the sheikh who grants it (2 to 100 characters)' };
+  const chain = cert ? [] : parseChain(b.sanad);
+  if (!cert && chain.length < 1) return { error: "Write the chain of narrators, one name per line, starting with the grantor's own teacher" };
   if (chain.length > MAX_CHAIN) return { error: `The chain can have at most ${MAX_CHAIN} names` };
   if (chain.some(n => n.length > 100)) return { error: 'Each name in the chain can be at most 100 characters' };
   let grantedAt = now;
@@ -74,16 +81,16 @@ function readIjazah(body, now = new Date()) {
   }
   const note = blank(b.note) ? null : clean(b.note);
   if (note && note.length > 300) return { error: 'The note can be at most 300 characters' };
-  return { value: { riwayah: b.riwayah, riwayahOther, scope: b.scope, scopeDetail, grantor, sanad: chain, grantedAt, note } };
+  return { value: { kind, riwayah: b.riwayah, riwayahOther, scope: b.scope, scopeDetail, grantor, sanad: chain, grantedAt, note } };
 }
 
-const nextSerial = (lastSerial, year) => {
+const nextSerial = (lastSerial, year, kind = 'ijazah') => {
   const n = lastSerial ? parseInt(String(lastSerial).split('-').pop(), 10) : 0;
-  return `QI-${year}-${String((Number.isFinite(n) ? n : 0) + 1).padStart(4, '0')}`;
+  return `${PREFIX[kindOf(kind)]}-${year}-${String((Number.isFinite(n) ? n : 0) + 1).padStart(4, '0')}`;
 };
 
 const nameOf = u => `${u?.firstName || ''} ${u?.lastName || ''}`.trim();
-const summary = r => ({ id: r.id, serial: r.serial, riwayah: r.riwayah, riwayahLabel: riwayahLabel(r), scope: r.scope, scopeDetail: r.scopeDetail, grantor: r.grantor, grantedAt: r.grantedAt, status: r.status, issuedById: r.issuedById, issuedAt: r.issuedAt, reviewedAt: r.reviewedAt || null, rejectedReason: r.rejectedReason || null });
+const summary = r => ({ id: r.id, kind: kindOf(r.kind), serial: r.serial, riwayah: r.riwayah, riwayahLabel: riwayahLabel(r), scope: r.scope, scopeDetail: r.scopeDetail, grantor: r.grantor, grantedAt: r.grantedAt, status: r.status, issuedById: r.issuedById, issuedAt: r.issuedAt, reviewedAt: r.reviewedAt || null, rejectedReason: r.rejectedReason || null });
 
 const reviewerNames = async (rows) => {
   const ids = [...new Set(rows.map(r => r.reviewedById).filter(Number.isInteger))];
@@ -144,24 +151,24 @@ module.exports = function createIjazahRouter(ctx) {
       if (!(await accessibleStudent(req, studentId))) return denied(res);
       const v = parsed.value;
       if (v.scope === 'full') {
-        const dupe = await prisma.quranIjazah.findFirst({ where: { schoolId: req.schoolId, studentId, riwayah: v.riwayah, riwayahOther: v.riwayahOther, scope: 'full', status: { in: ['pending', 'issued'] } }, select: { id: true, serial: true, status: true } });
-        if (dupe) return res.status(409).json({ error: dupe.status === 'pending' ? `This ijazah is already waiting for approval (${dupe.serial}).` : `This ijazah was already issued (${dupe.serial}).`, id: dupe.id });
+        const dupe = await prisma.quranIjazah.findFirst({ where: { schoolId: req.schoolId, studentId, kind: v.kind, riwayah: v.riwayah, riwayahOther: v.riwayahOther, scope: 'full', status: { in: ['pending', 'issued'] } }, select: { id: true, serial: true, status: true } });
+        if (dupe) return res.status(409).json({ error: dupe.status === 'pending' ? `This ${v.kind === 'certificate' ? 'certificate' : 'ijazah'} is already waiting for approval (${dupe.serial}).` : `This ${v.kind === 'certificate' ? 'certificate' : 'ijazah'} was already issued (${dupe.serial}).`, id: dupe.id });
       }
       const year = new Date().getFullYear();
       const selfApproved = REVIEW_ROLES.includes(req.user.role);
       let created = null;
       for (let attempt = 0; attempt < 5 && !created; attempt++) {
-        const last = await prisma.quranIjazah.findFirst({ where: { schoolId: req.schoolId, serial: { startsWith: `QI-${year}-` } }, orderBy: { serial: 'desc' }, select: { serial: true } });
+        const last = await prisma.quranIjazah.findFirst({ where: { schoolId: req.schoolId, serial: { startsWith: `${PREFIX[v.kind]}-${year}-` } }, orderBy: { serial: 'desc' }, select: { serial: true } });
         try {
           created = await prisma.quranIjazah.create({
-            data: { schoolId: req.schoolId, studentId, issuedById: req.user.id, riwayah: v.riwayah, riwayahOther: v.riwayahOther, scope: v.scope, scopeDetail: v.scopeDetail, grantor: v.grantor, sanad: JSON.stringify(v.sanad), grantedAt: v.grantedAt, note: v.note, serial: nextSerial(last?.serial, year), status: selfApproved ? 'issued' : 'pending', reviewedById: selfApproved ? req.user.id : null, reviewedAt: selfApproved ? new Date() : null }
+            data: { schoolId: req.schoolId, studentId, issuedById: req.user.id, kind: v.kind, riwayah: v.riwayah, riwayahOther: v.riwayahOther, scope: v.scope, scopeDetail: v.scopeDetail, grantor: v.grantor, sanad: JSON.stringify(v.sanad), grantedAt: v.grantedAt, note: v.note, serial: nextSerial(last?.serial, year, v.kind), status: selfApproved ? 'issued' : 'pending', reviewedById: selfApproved ? req.user.id : null, reviewedAt: selfApproved ? new Date() : null }
           });
         } catch (e) {
           if (e && e.code === 'P2002') continue; // serial taken by a parallel request: try the next one
           throw e;
         }
       }
-      if (!created) return res.status(503).json({ error: 'Could not allocate an ijazah number. Please try again.' });
+      if (!created) return res.status(503).json({ error: 'Could not allocate a number. Please try again.' });
       res.status(201).json(summary(created));
       logAction({ schoolId: req.schoolId, userId: req.user.id, action: 'CREATE', resource: 'QURAN_IJAZAH', details: { id: created.id, studentId, serial: created.serial, status: created.status }, ipAddress: req.ip });
     } catch (error) {
@@ -288,7 +295,7 @@ module.exports = function createIjazahRouter(ctx) {
       if (row.issuedById !== req.user.id) return denied(res);
       if (!['pending', 'rejected'].includes(row.status)) return res.status(409).json({ error: 'Only an ijazah that is waiting or was rejected can be changed.' });
       if (!(await accessibleStudent(req, row.studentId))) return denied(res);
-      const parsed = readIjazah(req.body);
+      const parsed = readIjazah(req.body, new Date(), kindOf(row.kind)); // the kind is fixed when it is created
       if (parsed.error) return res.status(400).json({ error: parsed.error });
       const v = parsed.value;
       const updated = await prisma.quranIjazah.update({
@@ -305,4 +312,4 @@ module.exports = function createIjazahRouter(ctx) {
 
   return router;
 };
-module.exports.helpers = { readIjazah, nextSerial, riwayahLabel, readChain, parseChain, RIWAYAT };
+module.exports.helpers = { KINDS, kindOf, readIjazah, nextSerial, riwayahLabel, readChain, parseChain, RIWAYAT };
