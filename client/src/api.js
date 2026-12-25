@@ -85,7 +85,7 @@ export const apiCall = async (endpoint, options = {}) => {
         throw error;
       }
 
-      const error = new Error(data?.error || data?.message || typeof data === 'string' ? data : 'API call failed');
+      const error = new Error(data?.error || data?.message || (typeof data === 'string' ? data : 'API call failed'));
       error.response = {
         data,
         status: response.status,

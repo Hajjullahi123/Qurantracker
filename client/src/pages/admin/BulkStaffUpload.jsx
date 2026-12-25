@@ -92,7 +92,12 @@ const BulkStaffUpload = () => {
 
       console.log('[BulkUpload] Success. Results:', result);
       setResults(result);
-      toast.success(`Successfully processed staff!`);
+      const added = result.successful?.length || 0;
+      const failedCount = result.failed?.length || 0;
+      if (added === 0) toast.error(`No staff were added. ${failedCount} row${failedCount === 1 ? '' : 's'} failed, see the reasons below.`);
+      else toast.success(`${added} staff added${failedCount ? `, ${failedCount} failed (see below)` : ''}`);
+      // clear the chosen file so the same list cannot be uploaded twice by mistake
+      setSelectedFile(null); setCsvData(''); setFileKey(k => k + 1);
       
       // Auto-scroll to results
       setTimeout(() => {
@@ -103,13 +108,16 @@ const BulkStaffUpload = () => {
       }, 300);
     } catch (error) {
       console.error('[BulkUpload] Error during upload:', error);
-      toast.error(error.message || 'Failed to upload staff');
+      // the server's own message is in error.response.data; error.message can be unreadable
+      const serverMsg = error.response?.data?.error || error.response?.data?.message;
+      toast.error(serverMsg || (error.message && error.message !== '[object Object]' ? error.message : 'Failed to upload staff'));
     } finally {
       setLoading(false);
     }
   };
 
   const [selectedFile, setSelectedFile] = useState(null);
+  const [fileKey, setFileKey] = useState(0);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -288,7 +296,7 @@ const BulkStaffUpload = () => {
               </div>
             </div>
             <div className="text-center">
-              <h3 className="text-xl font-bold">Uploading Students...</h3>
+              <h3 className="text-xl font-bold">Uploading staff...</h3>
               <p className="text-gray-500 text-sm mt-1">This may take a moment. Please do not refresh the page.</p>
             </div>
           </div>
@@ -339,6 +347,7 @@ const BulkStaffUpload = () => {
         <div className="space-y-4">
           <input
             type="file"
+            key={fileKey}
             accept=".csv, .xlsx"
             onChange={handleFileChange}
             className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/5 file:text-primary hover:file:bg-primary/10"
@@ -347,7 +356,7 @@ const BulkStaffUpload = () => {
           {csvData && (
             <div className="bg-gray-50 p-4 rounded border">
               <p className="text-sm text-gray-600 mb-2">Preview (first 500 characters):</p>
-              <pre className="text-xs overflow-x-auto">{csvData.substring(0, 500)}...</pre>
+              <pre className="text-xs overflow-x-auto">{csvData.substring(0, 500)}{csvData.length > 500 ? '...' : ''}</pre>
             </div>
           )}
 
