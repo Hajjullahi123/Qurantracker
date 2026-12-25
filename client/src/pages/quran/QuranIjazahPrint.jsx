@@ -21,6 +21,8 @@ const QuranIjazahPrint = () => {
     queryFn: async () => { const r = await api.get(`/api/quran-tracker/ijazah/${id}`); if (!r.ok) throw new Error('x'); return r.json(); }
   });
   const withdrawn = data?.status === 'withdrawn';
+  // waiting or rejected: staff may look, but it is not a valid ijazah and cannot be printed
+  const notValid = data && ['pending', 'rejected'].includes(data.status);
 
   return (
     <div className="space-y-4">
@@ -28,12 +30,14 @@ const QuranIjazahPrint = () => {
         <h1 className="text-2xl font-black text-slate-900 text-left mb-0">{t('Ijazah')}</h1>
         <div className="flex gap-2">
           <button onClick={() => window.history.back()} className="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest">{t('Back')}</button>
-          <button onClick={() => print()} disabled={!data} className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-40">{t('Print / Save PDF')}</button>
+          <button onClick={() => print()} disabled={!data || notValid} className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 disabled:opacity-40">{t('Print / Save PDF')}</button>
         </div>
       </div>
       {isLoading && <div className="h-64 rounded-2xl bg-slate-100 animate-pulse print:hidden" />}
       {isError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800 print:hidden">{t('This ijazah could not be opened. It may belong to another student.')}</div>}
       {withdrawn && <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 print:hidden">{t('Withdrawn')}: {data.withdrawnReason}</div>}
+      {data?.status === 'pending' && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 print:hidden"><b>{t('Under review')}</b> · {t('Waiting for the administrator to approve it.')} {t('It can be printed once it is approved.')}</div>}
+      {data?.status === 'rejected' && <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 print:hidden"><b>{t('Rejected')}</b>{data.rejectedReason ? <> · {t('Reason')}: {data.rejectedReason}</> : null}</div>}
       {data && (
         <div className="overflow-x-auto">
           <div ref={ref} dir="ltr">
@@ -75,7 +79,7 @@ const QuranIjazahPrint = () => {
                   </div>
                 </div>
               </div>
-              {withdrawn && <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><div className="rotate-[-25deg] border-4 border-rose-600 text-rose-600 text-6xl font-black tracking-widest px-8 py-2 opacity-60">WITHDRAWN</div></div>}
+              {(withdrawn || notValid) && <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><div className={`rotate-[-25deg] border-4 text-6xl font-black tracking-widest px-8 py-2 opacity-60 ${data.status === 'pending' ? 'border-amber-600 text-amber-600' : 'border-rose-600 text-rose-600'}`}>{data.status === 'pending' ? 'UNDER REVIEW' : data.status === 'rejected' ? 'REJECTED' : 'WITHDRAWN'}</div></div>}
             </div>
           </div>
         </div>

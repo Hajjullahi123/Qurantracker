@@ -1027,9 +1027,12 @@ model QuranIjazah {
   grantedAt       DateTime
   note            String?
   serial          String
-  status          String    @default("issued") // issued | withdrawn
+  status          String    @default("issued") // pending (waiting for the administrator) | issued (approved) | rejected | withdrawn
   withdrawnAt     DateTime?
   withdrawnReason String?
+  reviewedById    Int?      // the administrator who approved or rejected it
+  reviewedAt      DateTime?
+  rejectedReason  String?
   issuedAt        DateTime  @default(now())
   school          School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   student         Student   @relation(fields: [studentId], references: [id])

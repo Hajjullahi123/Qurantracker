@@ -9,25 +9,33 @@ const reg = (p, exp) => { require.cache[require.resolve(p)] = { id: p, filename:
 const rows = [];
 let nextId = 1;
 const person = (firstName, lastName) => ({ firstName, lastName });
+// Students 11, 12 are in halaqah 1; 21 in halaqah 2. User 41 is the parent of 11, user 31 is student 11.
+const withIjazat = (studentId, sel) => {
+  const w = sel && sel.quranIjazahs && sel.quranIjazahs.where;
+  return rows.filter(r => r.studentId === studentId && (!w || !w.status || w.status.in.includes(r.status)));
+};
+const matchStatus = (want, have) => (want === undefined ? true : (want && want.in ? want.in.includes(have) : want === have));
 const prisma = {
   student: {
-    // students 11, 12 are in halaqah 1; 21 in halaqah 2. User 41 is the parent of 11, user 31 is student 11.
     findFirst: async ({ where }) => ((where.id === 11 && (where.OR ? where.OR.some(o => o.userId === 31 || (o.parent && o.parent.userId === 41)) : true)) ? { id: 11 } : null),
-    findMany: async ({ where }) => {
-      if (where.classId) return [{ id: 11, admissionNumber: 'A1', user: person('Aisha', 'Bello'), quranIjazahs: rows.filter(r => r.studentId === 11) }, { id: 12, admissionNumber: 'A2', user: person('Bashir', 'Danjuma'), quranIjazahs: [] }];
-      return [{ id: 11, user: person('Aisha', 'Bello'), quranIjazahs: rows.filter(r => r.studentId === 11) }];
+    findMany: async ({ where, select }) => {
+      if (where.classId) return [{ id: 11, admissionNumber: 'A1', user: person('Aisha', 'Bello'), quranIjazahs: withIjazat(11, select) }, { id: 12, admissionNumber: 'A2', user: person('Bashir', 'Danjuma'), quranIjazahs: [] }];
+      return [{ id: 11, user: person('Aisha', 'Bello'), quranIjazahs: withIjazat(11, select) }];
     }
   },
+  user: { findMany: async ({ where }) => where.id.in.map(id => ({ id, firstName: id === 1 ? 'Head' : 'User' + id, lastName: 'Admin' })) },
   quranIjazah: {
     findFirst: async ({ where, include }) => {
       let r = null;
       if (where.id) r = rows.find(x => x.id === where.id && x.schoolId === where.schoolId) || null;
       else if (where.serial) r = rows.filter(x => x.serial.startsWith(where.serial.startsWith)).sort((a, b) => b.serial.localeCompare(a.serial))[0] || null;
-      else r = rows.find(x => x.studentId === where.studentId && x.riwayah === where.riwayah && x.scope === where.scope && x.status === where.status && (x.riwayahOther || null) === (where.riwayahOther || null)) || null;
+      else r = rows.find(x => x.studentId === where.studentId && x.riwayah === where.riwayah && x.scope === where.scope && matchStatus(where.status, x.status) && (x.riwayahOther || null) === (where.riwayahOther || null)) || null;
       if (r && include) r = { ...r, student: { id: r.studentId, admissionNumber: 'A1', user: person('Aisha', 'Bello'), classModel: { name: 'Hifz', arm: 'A' } }, issuedBy: person('Sani', 'Garba') };
       return r;
     },
-    create: async ({ data }) => { if (rows.some(r => r.serial === data.serial)) { const e = new Error('dup'); e.code = 'P2002'; throw e; } const r = { id: nextId++, status: 'issued', withdrawnAt: null, withdrawnReason: null, issuedAt: new Date(), ...data }; rows.push(r); return r; },
+    findMany: async ({ where }) => rows.filter(r => r.schoolId === where.schoolId && matchStatus(where.status, r.status)).map(r => ({ ...r, student: { id: r.studentId, admissionNumber: 'A1', user: person('Aisha', 'Bello'), classModel: { name: 'Hifz', arm: 'A' } }, issuedBy: person('Sani', 'Garba') })),
+    count: async ({ where }) => rows.filter(r => r.schoolId === where.schoolId && matchStatus(where.status, r.status)).length,
+    create: async ({ data }) => { if (rows.some(r => r.serial === data.serial)) { const e = new Error('dup'); e.code = 'P2002'; throw e; } const r = { id: nextId++, status: 'issued', withdrawnAt: null, withdrawnReason: null, reviewedById: null, reviewedAt: null, rejectedReason: null, issuedAt: new Date(), ...data }; rows.push(r); return r; },
     update: async ({ where, data }) => { const r = rows.find(x => x.id === where.id); Object.assign(r, data); return r; }
   },
   auditLog: { create: async () => ({}) },
@@ -84,27 +92,72 @@ const call = (method, path, token, body) => new Promise(res => {
   x = await call('POST', '/q/ijazah', tok('teacher', 7), { ...good }); ok(x.s === 400, 'student required: ' + x.s);
   x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good, riwayah: 'x' }); ok(x.s === 400, 'bad body is 400: ' + x.s);
   x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 21, ...good }); ok(x.s === 403, 'a teacher cannot grant to a student outside their classes: ' + x.s);
+
+  // a teacher's ijazah waits for the administrator
   x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good });
-  ok(x.s === 201 && x.b.serial === 'QI-' + new Date().getFullYear() + '-0001' && x.b.riwayahLabel === "Hafs from 'Asim", 'teacher grants an ijazah: ' + x.s + JSON.stringify(x.b));
+  ok(x.s === 201 && x.b.status === 'pending' && x.b.serial === 'QI-' + new Date().getFullYear() + '-0001' && x.b.riwayahLabel === "Hafs from 'Asim", 'teacher grants: it is pending approval: ' + x.s + JSON.stringify(x.b));
   const id1 = x.b.id;
-  ok(JSON.parse(rows[0].sanad).join('|') === 'Sheikh B|Sheikh C', 'the chain is stored as written');
-  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good }); ok(x.s === 409, 'the same full ijazah twice is 409: ' + x.s);
-  x = await call('POST', '/q/ijazah', tok('admin', 1), { studentId: 11, ...good, scope: 'part', scopeDetail: 'Juz 1 to 10' }); ok(x.s === 201 && x.b.serial.endsWith('0002'), 'a partial ijazah is allowed and gets the next number: ' + x.s);
-  x = await call('GET', '/q/ijazah/class/1', tok('teacher', 7)); ok(x.s === 200 && x.b.length === 2 && x.b[0].ijazat.length === 2 && x.b[0].name === 'Aisha Bello', 'class list with counts: ' + x.s);
+  ok(JSON.parse(rows[0].sanad).join('|') === 'Sheikh B|Sheikh C' && rows[0].reviewedById === null, 'the chain is stored as written and nobody has reviewed it');
+  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good }); ok(x.s === 409 && /waiting for approval/.test(x.b.error), 'the same full ijazah twice is 409 while it waits: ' + x.s);
+  // an administrator's own ijazah needs no second look
+  x = await call('POST', '/q/ijazah', tok('admin', 1), { studentId: 11, ...good, scope: 'part', scopeDetail: 'Juz 1 to 10' });
+  ok(x.s === 201 && x.b.status === 'issued' && x.b.serial.endsWith('0002') && rows[1].reviewedById === 1, 'an administrator issues directly, already approved: ' + x.s);
+  const id2 = x.b.id;
+
+  // what each person sees
+  x = await call('GET', '/q/ijazah/class/1', tok('teacher', 7)); ok(x.s === 200 && x.b[0].ijazat.length === 2 && x.b[0].ijazat.some(i => i.status === 'pending') && x.b[0].name === 'Aisha Bello', 'the teacher sees both, one marked pending: ' + x.s);
   x = await call('GET', '/q/ijazah/class/2', tok('teacher', 7)); ok(x.s === 403, 'other halaqah refused: ' + x.s);
   x = await call('GET', '/q/ijazah/class/1', tok('parent', 41)); ok(x.s === 403, 'parent cannot open the class list: ' + x.s);
-  x = await call('GET', '/q/ijazah/mine', tok('parent', 41)); ok(x.s === 200 && x.b[0].ijazat.length === 2 && x.b[0].ijazat[0].sanad === undefined, 'parent sees the child ijazat in summary form: ' + x.s);
+  x = await call('GET', '/q/ijazah/mine', tok('parent', 41)); ok(x.s === 200 && x.b[0].ijazat.length === 1 && x.b[0].ijazat[0].id === id2 && x.b[0].ijazat[0].sanad === undefined, 'a parent sees only the approved one: ' + x.s + JSON.stringify(x.b));
   x = await call('GET', '/q/ijazah/mine', tok('teacher', 7)); ok(x.s === 403, 'staff use the class list, not /mine: ' + x.s);
-  x = await call('GET', '/q/ijazah/' + id1, tok('parent', 41)); ok(x.s === 200 && x.b.sanad.length === 2 && x.b.studentName === 'Aisha Bello' && x.b.issuedBy === 'Sani Garba', 'parent opens the print data: ' + x.s);
-  x = await call('GET', '/q/ijazah/' + id1, tok('student', 31)); ok(x.s === 200, 'student opens their own: ' + x.s);
-  x = await call('GET', '/q/ijazah/' + id1, tok('parent', 99)); ok(x.s === 404, 'an unrelated parent gets 404: ' + x.s);
+  x = await call('GET', '/q/ijazah/' + id1, tok('parent', 41)); ok(x.s === 404, 'a parent cannot open one that is waiting: ' + x.s);
+  x = await call('GET', '/q/ijazah/' + id1, tok('student', 31)); ok(x.s === 404, 'nor the student: ' + x.s);
+  x = await call('GET', '/q/ijazah/' + id1, tok('teacher', 7)); ok(x.s === 200 && x.b.status === 'pending' && x.b.sanad.length === 2 && x.b.issuedBy === 'Sani Garba', 'the teacher can open it, marked pending: ' + x.s);
+  x = await call('GET', '/q/ijazah/' + id2, tok('parent', 41)); ok(x.s === 200 && x.b.reviewedBy === 'Head Admin' && x.b.studentName === 'Aisha Bello', 'a parent opens the approved one: ' + x.s);
+  x = await call('GET', '/q/ijazah/' + id2, tok('parent', 99)); ok(x.s === 404, 'an unrelated parent gets 404: ' + x.s);
   x = await call('GET', '/q/ijazah/999', tok('admin', 1)); ok(x.s === 404, 'unknown id is 404: ' + x.s);
+
+  // the review queue
+  x = await call('GET', '/q/ijazah/review', tok('teacher', 7)); ok(x.s === 403, 'a teacher cannot open the review queue: ' + x.s);
+  x = await call('GET', '/q/ijazah/review', tok('parent', 41)); ok(x.s === 403, 'nor a parent: ' + x.s);
+  x = await call('GET', '/q/ijazah/review', tok('sub_admin', 5)); ok(x.s === 403, 'nor a sub-admin: ' + x.s);
+  x = await call('GET', '/q/ijazah/review', tok('admin', 1)); ok(x.s === 200 && x.b.counts.pending === 1 && x.b.counts.rejected === 0 && x.b.items.length === 1 && x.b.items[0].id === id1 && x.b.items[0].studentName === 'Aisha Bello' && x.b.items[0].issuedBy === 'Sani Garba' && x.b.items[0].sanad.length === 2, 'the administrator sees what waits: ' + x.s + JSON.stringify(x.b.counts));
+  x = await call('GET', '/q/ijazah/review', tok('principal', 3)); ok(x.s === 200, 'the principal can review too: ' + x.s);
+
+  // reject, then the teacher corrects and sends it again
+  x = await call('POST', '/q/ijazah/' + id1 + '/reject', tok('teacher', 7), { reason: 'Wrong chain' }); ok(x.s === 403, 'a teacher cannot reject: ' + x.s);
+  x = await call('POST', '/q/ijazah/' + id1 + '/reject', tok('admin', 1), {}); ok(x.s === 400, 'a reason is needed to reject: ' + x.s);
+  x = await call('POST', '/q/ijazah/' + id1 + '/reject', tok('admin', 1), { reason: 'The chain is missing a name' });
+  ok(x.s === 200 && x.b.status === 'rejected' && x.b.rejectedReason === 'The chain is missing a name' && rows[0].reviewedById === 1, 'the administrator rejects with a reason: ' + x.s);
+  x = await call('POST', '/q/ijazah/' + id1 + '/reject', tok('admin', 1), { reason: 'Again please' }); ok(x.s === 409, 'rejecting twice is 409: ' + x.s);
+  x = await call('POST', '/q/ijazah/' + id1 + '/approve', tok('admin', 1)); ok(x.s === 409, 'a rejected one cannot be approved until it is sent again: ' + x.s);
+  x = await call('GET', '/q/ijazah/class/1', tok('teacher', 7)); const rej = x.b[0].ijazat.find(i => i.id === id1); ok(rej.status === 'rejected' && rej.rejectedReason === 'The chain is missing a name', 'the teacher sees the rejection and the reason');
+  x = await call('GET', '/q/ijazah/mine', tok('parent', 41)); ok(x.b[0].ijazat.length === 1, 'a parent still does not see the rejected one');
+  x = await call('GET', '/q/ijazah/review?status=rejected', tok('admin', 1)); ok(x.b.items.length === 1 && x.b.counts.pending === 0 && x.b.counts.rejected === 1 && x.b.items[0].reviewedBy === 'Head Admin', 'the rejected list shows who decided: ' + JSON.stringify(x.b.counts));
+  x = await call('PUT', '/q/ijazah/' + id1, tok('teacher', 8), { ...good }); ok(x.s === 403, 'another teacher cannot change it: ' + x.s);
+  x = await call('PUT', '/q/ijazah/' + id1, tok('teacher', 7), { ...good, sanad: '' }); ok(x.s === 400, 'the correction is validated: ' + x.s);
+  x = await call('PUT', '/q/ijazah/' + id1, tok('teacher', 7), { ...good, sanad: 'Sheikh B\nSheikh C\nSheikh D' });
+  ok(x.s === 200 && x.b.status === 'pending' && x.b.rejectedReason === null && JSON.parse(rows[0].sanad).length === 3 && rows[0].reviewedById === null, 'the teacher corrects it and it waits again: ' + x.s + JSON.stringify(x.b));
+  x = await call('PUT', '/q/ijazah/' + id2, tok('admin', 1), { ...good }); ok(x.s === 403 || x.s === 409, 'an approved one cannot be edited: ' + x.s);
+
+  // approve
+  x = await call('POST', '/q/ijazah/' + id1 + '/approve', tok('teacher', 7)); ok(x.s === 403, 'a teacher cannot approve: ' + x.s);
+  x = await call('POST', '/q/ijazah/' + id1 + '/approve', tok('admin', 1)); ok(x.s === 200 && x.b.status === 'issued' && rows[0].reviewedById === 1 && rows[0].rejectedReason === null, 'the administrator approves: ' + x.s);
+  x = await call('POST', '/q/ijazah/' + id1 + '/approve', tok('admin', 1)); ok(x.s === 409, 'approving twice is 409: ' + x.s);
+  x = await call('POST', '/q/ijazah/999/approve', tok('admin', 1)); ok(x.s === 404, 'approving an unknown id is 404: ' + x.s);
+  x = await call('GET', '/q/ijazah/mine', tok('parent', 41)); ok(x.b[0].ijazat.length === 2, 'once approved the parent sees it: ' + JSON.stringify(x.b));
+  x = await call('GET', '/q/ijazah/' + id1, tok('student', 31)); ok(x.s === 200 && x.b.status === 'issued', 'and can open it: ' + x.s);
+  x = await call('PUT', '/q/ijazah/' + id1, tok('teacher', 7), { ...good }); ok(x.s === 409, 'an approved ijazah cannot be changed by the teacher: ' + x.s);
+
+  // withdraw stays for approved ones, admin only
   x = await call('POST', '/q/ijazah/' + id1 + '/withdraw', tok('teacher', 7), { reason: 'Mistake' }); ok(x.s === 403, 'a teacher cannot withdraw: ' + x.s);
   x = await call('POST', '/q/ijazah/' + id1 + '/withdraw', tok('admin', 1), {}); ok(x.s === 400, 'a reason is needed: ' + x.s);
   x = await call('POST', '/q/ijazah/' + id1 + '/withdraw', tok('admin', 1), { reason: 'Issued to the wrong student' });
   ok(x.s === 200 && x.b.status === 'withdrawn' && rows[0].withdrawnReason === 'Issued to the wrong student', 'admin withdraws with a reason: ' + x.s);
   x = await call('POST', '/q/ijazah/' + id1 + '/withdraw', tok('admin', 1), { reason: 'Again' }); ok(x.s === 409, 'withdrawing twice is 409: ' + x.s);
   x = await call('GET', '/q/ijazah/' + id1, tok('parent', 41)); ok(x.b.status === 'withdrawn' && x.b.withdrawnReason, 'the record stays and shows as withdrawn');
-  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good }); ok(x.s === 201, 'after a withdrawal the full ijazah can be issued again: ' + x.s);
+  x = await call('POST', '/q/ijazah', tok('teacher', 7), { studentId: 11, ...good }); ok(x.s === 201 && x.b.status === 'pending', 'after a withdrawal the full ijazah can be issued again, and waits: ' + x.s);
+  const id4 = x.b.id;
+  x = await call('POST', '/q/ijazah/' + id4 + '/withdraw', tok('admin', 1), { reason: 'Not needed' }); ok(x.s === 409, 'one that is only waiting is rejected, not withdrawn: ' + x.s);
   srv.close(); console.log(fail ? fail + ' FAILED' : 'ALL PASSED', pass); process.exit(fail ? 1 : 0);
 })();
